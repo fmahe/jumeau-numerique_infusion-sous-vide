@@ -8706,12 +8706,12 @@ const row = (k, lab, max, st) => '<div class="drow"><label for="dose' + k + '">'
 host.innerHTML = '<div class="dosectl" id="doseCtl"><div class="dhead">⚖ Dosage à la balance</div>' + row('A', 'Résine A', R.maxA, R.sA) + row('B', (td.bName || 'Durcisseur') + ' B', R.maxB, R.sB) + '<div class="dinfo" id="doseInfo"></div></div>';
 const set = (k, v) => { const st = k === 'A' ? R.sA : R.sB, mx = k === 'A' ? R.maxA : R.maxB; dose[k] = clamp(Math.round(v / st) * st, 0, mx); $('#dose' + k).value = dose[k]; doseInfo(); app.actSig = ''; updateLive(); };
 ['A', 'B'].forEach(k => {
-$('#dose' + k, host).addEventListener('input', e => set(k, +e.target.value));
+$('#dose' + k, host).addEventListener('input', e => { dose.note = ''; set(k, +e.target.value); });
 const nb = $('#dose' + k + 'o', host);
-nb.addEventListener('change', () => { const v = parseFloat(String(nb.value).replace(',', '.')); set(k, isFinite(v) ? v : 0); nb.value = dose[k]; if (isFinite(v) && v >= 0 && Math.abs(v - dose[k]) > 1e-9) { const st = k === 'A' ? R.sA : R.sB; dropAlert('doseStep'); addAlert('doseStep', 'info', 'Masse arrondie', 'La balance affiche au pas de ' + String(st).replace('.', ',') + ' g : ' + String(v).replace('.', ',') + ' g devient ' + String(dose[k]).replace('.', ',') + ' g' + (v > (k === 'A' ? R.maxA : R.maxB) ? ' (maximum du seau)' : '') + '.', 8000); } });
+nb.addEventListener('change', () => { const v = parseFloat(String(nb.value).replace(',', '.')); dose.note = ''; set(k, isFinite(v) ? v : 0); nb.value = dose[k]; if (isFinite(v) && v >= 0 && Math.abs(v - dose[k]) > 1e-9) { const st = k === 'A' ? R.sA : R.sB; dose.note = String(v).replace('.', ',') + ' g arrondi à ' + String(dose[k]).replace('.', ',') + ' g (balance au pas de ' + String(st).replace('.', ',') + ' g' + (v > (k === 'A' ? R.maxA : R.maxB) ? ', maximum du seau' : '') + ')'; doseInfo(); dropAlert('doseStep'); addAlert('doseStep', 'info', 'Masse arrondie', 'La balance affiche au pas de ' + String(st).replace('.', ',') + ' g : ' + String(v).replace('.', ',') + ' g devient ' + String(dose[k]).replace('.', ',') + ' g' + (v > (k === 'A' ? R.maxA : R.maxB) ? ' (maximum du seau)' : '') + '.', 8000); } });
 nb.addEventListener('keydown', e => { if (e.key === 'Enter') nb.blur(); });
 });
-$$('.dpm', host).forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; set(k, dose[k] + (+b.dataset.d) * (k === 'A' ? R.sA : R.sB)); }));
+$$('.dpm', host).forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; dose.note = ''; set(k, dose[k] + (+b.dataset.d) * (k === 'A' ? R.sA : R.sB)); }));
 doseInfo();
 }
 function doseInfo() {
@@ -8719,7 +8719,7 @@ const el = $('#doseInfo'); if (!el) return;
 const res = RESINS[params.resin], v = doseVerdict(), r = res.mixB;
 ['A', 'B'].forEach(k => { const nb = $('#dose' + k + 'o'); if (nb && document.activeElement !== nb) nb.value = dose[k]; });
 const ratio = dose.A > 0 ? (dose.B / dose.A * 100).toFixed(r < 0.1 ? 2 : 1).replace('.', ',') : '–';
-let h = '<span>Mélange <b>' + fmtG(v.tot) + '</b></span><span>A : B = <b>100 : ' + ratio + '</b></span>';
+let h = '<span>Mélange <b>' + fmtG(v.tot) + '</b></span><span>A : B = <b>100 : ' + ratio + '</b></span>' + (dose.note && !dose.done ? '<em class="info">' + dose.note + '.</em>' : '');
 h += !dose.done ? '<em class="info">Réglez les deux masses d’après la fiche technique et le volume de la pièce, puis lancez le dosage.</em>' : v.out.length ? '<em class="' + v.kind + '">' + v.out.join(' ; ') + '.</em>' : '<em class="ok">Dosage conforme à la fiche technique.</em>';
 el.innerHTML = h;
 }
@@ -8895,7 +8895,7 @@ if (app.ff) return;
 clearTimeout(app.autoTimer); app.pendingCure = false;
 const need = n === 5 ? { fill: true, cure: false, vent: true } : { fill: false, cure: true };
 app.ffTarget = null;
-fastForward(need, () => { if (st) { st.settlePhase(n); st.updateFill(s); } heightsFromState(true); app.actSig = ''; refreshAll(true); const tg = app.ffTarget; app.ffTarget = null; if (tg != null && tg !== app.phase) goPhase(tg); });
+fastForward(need, () => { if (n === 6 && !s.ventOpen && s.cureProg.phase === 'done') s.openVent(); if (st) { st.settlePhase(n); st.updateFill(s); } heightsFromState(true); app.actSig = ''; refreshAll(true); const tg = app.ffTarget; app.ffTarget = null; if (tg != null && tg !== app.phase) goPhase(tg); });
 return;
 }
 else if (n === 7) { if (!s.ventOpen) s.openVent(); if (noDemold()) { app.demoldT = null; proc.demold = 0; } else { app.demoldT = 1e3; proc.demold = 1; } }
@@ -9409,9 +9409,10 @@ const s = app.sim, r = s.results();
 const items = [];
 const bad = [], warn = [];
 const noResin = r.dryPct > 95;
-const skipQ = noResin || (!(s.angles && s.angles.length) && !s.core);
-if (noResin) bad.push('<b>Pièce non imprégnée</b> : ' + r.dryPct.toFixed(0) + ' % du renfort est resté sec, la résine n’est pas entrée' + (s.alphaPot >= s.res.ag ? ' (le pot avait gélifié)' : '') + '. Le renfort sec foisonne dès que la bâche est retirée.');
-if (!noResin && r.dryPct > 0.5) bad.push('<b>Zones sèches</b> : ' + r.dryArea.toFixed(0) + ' cm² (' + r.dryPct.toFixed(1).replace('.', ',') + ' % de la surface). Causes classiques : évent fermé trop tôt, effet de bord qui noie l’évent par les côtés, grille drainante qui court-circuite l’évent, insert.');
+const noPly0 = !!s.noPly && !s.core;
+const skipQ = noResin || noPly0 || (!(s.angles && s.angles.length) && !s.core);
+if (noResin) bad.push('<b>Pièce non imprégnée</b> : ' + r.dryPct.toFixed(0) + ' % du renfort est resté sec' + (r.massIn > 0.25 * Math.max(0.05, s.potKg0 || 0) ? ' : ' + Math.round(r.massIn * 1000) + ' g de résine sont sortis du pot, mais ' + (r.massTrap > 0.5 * r.massIn ? 'la plupart (' + Math.round(r.massTrap * 1000) + ' g) sont partis vers l’évent sans imprégner le renfort' : 'ils ne l’ont pas imprégné') : ', la résine n’est presque pas entrée') + (s.alphaPot >= s.res.ag ? ' (le pot avait gélifié)' : '') + '. Le renfort sec foisonne dès que la bâche est retirée.');
+if (!noResin && !noPly0 && r.dryPct > 0.5) bad.push('<b>Zones sèches</b> : ' + r.dryArea.toFixed(0) + ' cm² (' + r.dryPct.toFixed(1).replace('.', ',') + ' % de la surface). Causes classiques : évent fermé trop tôt, effet de bord qui noie l’évent par les côtés, grille drainante qui court-circuite l’évent, insert.');
 if (!skipQ && r.voids > 2) bad.push('<b>Porosité élevée</b> : ' + r.voids.toFixed(1).replace('.', ',') + ' % de vides. ' + (s.vacLost ? 'Vide perdu pendant la cuisson : l’évent n’a pas été fermé avant la mise en étuve.' : 'Front trop rapide ou trop lent, vide trop poussé (gaz dissous) ou fuite : visez un nombre capillaire proche de l’optimum.'));
 else if (!skipQ && r.voids > 0.8) warn.push('Taux de porosité Vp de ' + r.voids.toFixed(1).replace('.', ',') + ' % : acceptable pour du semi-structurel, pas pour de l’aéronautique (< 1 %).');
 if (!skipQ && s.voidTr) { let pk = 0, ci = -1, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let c = 0; c < s.N; c++) { const v = s.voidTr[c]; if (!(v > 0.01) || !(s.f[s.N + c] >= 0.97)) continue; if (v > pk) { pk = v; ci = c; } const x = (c % s.nx + 0.5) * s.dx, z = (((c / s.nx) | 0) + 0.5) * s.dz; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -9453,18 +9454,18 @@ if (app.phase === 7 && rq !== 'none') { const D = s.demoldMap(rq);
 if (D.tearN > 0) bad.push('<b>Arrachement au démoulage</b> sur ' + D.tearN + ' maille' + (D.tearN > 1 ? 's' : '') + ' : l’adhérence au moule a dépassé la résistance de la pièce (résine peu réticulée ou démoulant mal lustré) ; le premier pli est resté collé au moule.');
 if (D.blisterN > 0) warn.push('<b>Cloques</b> sur ' + D.blisterN + ' maille' + (D.blisterN > 1 ? 's' : '') + ' : poches d’air ou fortes porosités sous la surface ouvertes au démoulage.'); }
 let h = '';
-app.lastVerdict = { bad: bad.slice(), warn: warn.slice(), Tmax: Tmax, rq: rq };
+app.lastVerdict = { bad: bad.slice(), warn: warn.slice(), Tmax: Tmax, rq: rq, noPart: noPly0 };
 const vItem = (x, k) => { let t = x.trim();
 if (!/^<b>/.test(t)) { const i = t.indexOf(' : '); t = i > 0 && i < 90 ? '<b>' + t.slice(0, i) + '</b>' + t.slice(i) : t; }
 return '<div class="vi ' + k + '"><span class="vk">' + (k === 'bad' ? 'Défaut' : 'Réserve') + '</span><div>' + t + '</div></div>'; };
-h += '<div class="verdict' + (bad.length ? ' bad' : warn.length ? ' warn' : '') + '"><b>' + (bad.length ? 'Pièce à rebuter ou à réparer' : warn.length ? 'Pièce acceptable avec réserves' : 'Pièce conforme') + '</b>' +
-(bad.length || warn.length ? bad.map(x => vItem(x, 'bad')).join('') + warn.map(x => vItem(x, 'warn')).join('') : '<div class="vi ok"><div>Remplissage complet, peu de vides, cuisson aboutie.</div></div>') + '</div>';
+h += '<div class="verdict' + (bad.length ? ' bad' : warn.length ? ' warn' : '') + '"><b>' + (bad.length ? 'Pièce à rebuter ou à réparer' : warn.length ? 'Pièce acceptable avec réserves' : noPly0 ? 'Pas de pièce à contrôler' : 'Pièce conforme') + '</b>' +
+(bad.length || warn.length ? bad.map(x => vItem(x, 'bad')).join('') + warn.map(x => vItem(x, 'warn')).join('') : noPly0 ? '<div class="vi"><div>Aucun pli ni âme : seul le tissu d’arrachage a été imprégné. Le procédé s’est déroulé sans incident.</div></div>' : '<div class="vi ok"><div>Remplissage complet, peu de vides, cuisson aboutie.</div></div>') + '</div>';
 const tile = (l, v, u) => '<div class="tile"><small>' + l + '</small><b>' + v + '<em>' + (u || '') + '</em></b></div>';
 const fc = (v, d) => (+v).toFixed(d).replace('.', ','), na = 'sans objet';
-const noPart = noResin || !(s.angles && s.angles.length) && !s.core;
+const noPart = noResin || noPly0 || !(s.angles && s.angles.length) && !s.core;
 let resR = 0; for (let n = s.N; n < s.M; n++) if (s.exists[n]) resR += s.resinVol(n); resR *= s.res.rho;
-h += '<h3>Indicateurs</h3>' + (noPart ? '<p class="note">Pièce non imprégnée : épaisseur, taux de fibres, porosité, conversion et T<sub>g</sub> sont sans objet.</p>' : '') + '<div class="tiles">' +
-tile('Temps de remplissage', r.fillTime != null ? fmtT(r.fillTime) : '–') +
+h += '<h3>Indicateurs</h3>' + (noPart ? '<p class="note">' + (noPly0 && !noResin ? 'Aucun pli ni âme : il n’y a pas de pièce. Épaisseur' : 'Pièce non imprégnée : épaisseur') + ', taux de fibres, porosité, conversion et T<sub>g</sub> sont sans objet.</p>' : '') + '<div class="tiles">' +
+tile('Temps de remplissage', r.fillTime != null && !noResin ? fmtT(r.fillTime) : '–') +
 tile('Épaisseur moyenne', noPart ? na : fc(r.h, 2), noPart ? '' : 'mm') +
 tile('V<sub>f</sub> moyen', noPart ? na : fc(r.Vf * 100, 1), noPart ? '' : '%') +
 tile('V<sub>f</sub> min – max', noPart ? na : (r.VfMin * 100).toFixed(0) + ' – ' + (r.VfMax * 100).toFixed(0), noPart ? '' : '%') +
@@ -9477,7 +9478,8 @@ tile('Résine dans la grille (retirée)', (Math.max(0, r.massPart - resR) * 1000
 tile('Résine perdue (piège)', (r.massTrap * 1000).toFixed(0), 'g') +
 tile('Pic de température', noPart ? na : Tmax > -1e8 ? Tmax.toFixed(0) : '–', noPart || !(Tmax > -1e8) ? '' : '°C') +
 tile('Pic du pot de mélange', s.TpMax.toFixed(0), '°C') + '</div>';
-if (app.challenge) {
+if (app.challenge && !app.chAns && app.phase === 7 && (proc.demold || 0) < 0.999 && !noDemold()) h += '<h3>Défi : quel était le défaut ?</h3><p class="note">Attendez la fin du démoulage pour examiner la pièce, puis choisissez le défaut.</p>';
+else if (app.challenge) {
 const ch = app.challenge;
 h += '<h3>Défi : quel était le défaut ?</h3><div class="quiz" style="margin-top:4px"><div class="qz" style="padding-top:10px"><div class="qq"><div class="qo">' + CHALLENGES.map(c => '<button type="button" data-ch="' + c.id + '"' + (app.chAns ? ' disabled' : '') + ' class="' + (app.chAns ? (c.id === ch.id ? 'good' : c.id === app.chAns ? 'bad' : '') : '') + '">' + c.nm + '</button>').join('') + '</div>' + (app.chAns ? '<div class="qw"><b>' + (app.chAns === ch.id ? 'Bien vu.' : 'Le défaut était : ' + ch.nm + '.') + '</b> ' + ch.why + '</div><div class="actions"><button class="btn primary" type="button" id="chNew">Nouveau défi</button><button class="btn" type="button" id="chEnd">Arrêter le défi</button></div>' : '') + '</div></div></div>';
 }
@@ -10043,7 +10045,7 @@ const INK = [27, 30, 33], MUT = [96, 104, 112], ACC = [176, 96, 14], SOFT = [250
 const OK = [38, 135, 78], WARN = [205, 140, 18], BAD = [192, 50, 40];
 const noResin = r.dryPct > 95, cured = s.curing && s.cureProg.phase === 'done';
 let resM = 0; for (let n = s.N; n < s.M; n++) if (s.exists[n]) resM += s.resinVol(n); resM *= res.rho;
-const status = V.bad.length ? ['NON CONFORME', BAD, 'Pièce à rebuter ou à réparer'] : V.warn.length ? ['CONFORME AVEC RÉSERVES', WARN, 'Pièce acceptable, points à surveiller'] : ['CONFORME', OK, 'Remplissage complet, peu de vides, cuisson aboutie'];
+const status = V.bad.length ? ['NON CONFORME', BAD, 'Pièce à rebuter ou à réparer'] : V.warn.length ? ['CONFORME AVEC RÉSERVES', WARN, 'Pièce acceptable, points à surveiller'] : V.noPart ? ['SANS PIÈCE', MUT, 'Aucun pli ni âme : seul le tissu d’arrachage a été imprégné'] : ['CONFORME', OK, 'Remplissage complet, peu de vides, cuisson aboutie'];
 const now = new Date(), ref = 'INF-' + stamp().slice(0, 13).replace('-', '-');
 const D = new MiniPDF.Doc(), M = 46, CW = D.W - 2 * M, BOT = D.H - 58;
 let y = 0;
@@ -10153,7 +10155,7 @@ y += 2 * (th + 8) + 10; }
 D.text('CONSTATS ET RECOMMANDATIONS', M, y, { font: 'B', size: 8.5, color: ACC, cs: 0.8 }); y += 14;
 const dec = t => t.replace(/(\d)\.(\d)/g, '$1,$2');
 const items = V.bad.map(b => [BAD, dec(htmlText(b))]).concat(V.warn.map(w => [WARN, dec(htmlText(w))]));
-if (!items.length) items.push([OK, 'Aucun défaut détecté : imprégnation complète, porosité faible et réticulation aboutie. La pièce peut être détourée et contrôlée.']);
+if (!items.length) items.push(V.noPart ? [MUT, 'Aucun pli ni âme : il n’y a pas de pièce à contrôler. Le procédé s’est déroulé sans incident.'] : [OK, 'Aucun défaut détecté : imprégnation complète, porosité faible et réticulation aboutie. La pièce peut être détourée et contrôlée.']);
 items.forEach(it => {
 const t = it[1], m = /^([^:]{3,60}) : (.*)$/.exec(t), head = m ? m[1] : '', body = m ? m[2] : t;
 const lines = D.wrap((head ? head + ' : ' : '') + body, CW - 16, 'R', 8.8);
