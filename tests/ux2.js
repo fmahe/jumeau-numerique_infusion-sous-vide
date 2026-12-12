@@ -3,7 +3,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const { b, p } = await H.open();
   const log = (...a) => console.log(...a);
-  await p.check('#optTips');
+  await p.evaluate(() => { const c = document.getElementById('optTips'); if (!c.checked) c.click(); });
   // Dose step: invalid inputs
   await p.click('#stepper .st[data-i="4"]'); await sleep(2500);
   for (const v of ['-50', '1e9', '12.5', '', '7']) {
@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(800);
   log('at 0 plies, Next disabled?', await p.$eval('#btnNext', e => e.disabled), 'text:', (await p.innerText('#stepCtl')).slice(0, 120).replace(/\n/g, ' '));
   // Challenge
-  await p.click('.tabs button[data-t="par"]'); await sleep(300);
+  await p.click('#btnAlea'); await sleep(300);
   await p.click('#chGo'); await sleep(2500);
   log('challenge started, step:', await p.innerText('#pane-step h2'), '| plies reset?', await p.evaluate(() => document.getElementById('p_plies').value));
   await p.click('#stepper .st[data-i="7"]');

@@ -19,7 +19,7 @@ Rien à installer : l’application s’ouvre dans le navigateur, sur ordinateur
 - Thermique : équation de la chaleur, exotherme, défauts associés.
 - Pièce finale : épaisseur, taux de fibres, porosité, voilement (théorie classique des stratifiés).
 
-Les fiches de l’onglet **Modèles** donnent les équations, les paramètres et les calages, ainsi que les limites connues du modèle.
+Les fiches **Modèles physiques** de la fenêtre **Documentation** donnent les équations, les paramètres et les calages, ainsi que les limites connues du modèle.
 
 ## Licence
 
@@ -69,4 +69,4 @@ Tests du moteur : `python3 outils/extraire-script.py index.html 3 tests/engine.j
 
 ## Avertissement
 
-Ce jumeau numérique est un **outil pédagogique**. Ses résultats sont des ordres de grandeur issus de modèles simplifiés, dont les limites sont décrites dans l’onglet Modèles. Il illustre les tendances du procédé, mais **il ne remplace ni des essais réels, ni des simulations numériques dédiées** (logiciels de simulation d’injection et de cuisson calés sur vos matériaux). Il ne doit pas servir à dimensionner une pièce ni à valider une fabrication.
+Ce jumeau numérique est un **outil pédagogique**. Ses résultats sont des ordres de grandeur issus de modèles simplifiés, dont les limites sont décrites dans la fenêtre Documentation, rubrique Modèles physiques. Il illustre les tendances du procédé, mais **il ne remplace ni des essais réels, ni des simulations numériques dédiées** (logiciels de simulation d’injection et de cuisson calés sur vos matériaux). Il ne doit pas servir à dimensionner une pièce ni à valider une fabrication.

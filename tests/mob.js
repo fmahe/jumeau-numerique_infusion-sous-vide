@@ -19,8 +19,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: 'mob8.png' });
   await p.screenshot({ path: 'mob8_full.png', fullPage: true });
   log('M8 dims', JSON.stringify(await dims()));
-  await p.tap('.tabs button[data-t="par"]'); await sleep(500); await p.screenshot({ path: 'mob_par.png' });
-  await p.tap('.tabs button[data-t="mes"]'); await sleep(800); await p.screenshot({ path: 'mob_mes.png' });
+  await p.tap('#btnCfg'); await sleep(500); await p.screenshot({ path: 'mob_par.png' });
+  await p.tap('#cfgWin [data-close]'); await p.tap('.tabs button[data-t="mes"]'); await sleep(800); await p.screenshot({ path: 'mob_mes.png' });
   await p.tap('.tabs button[data-t="step"]'); await sleep(500);
   await p.tap('#pane-step button:has-text("Rapport de fabrication")');
   for (let i = 0; i < 120; i++) { await sleep(500); if (await p.evaluate(() => !document.getElementById('repOv').hidden && document.querySelectorAll('#repPages canvas').length > 2)) break; }

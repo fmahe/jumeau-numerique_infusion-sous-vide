@@ -576,6 +576,154 @@ small, .hint, .note { font-size: max(12px, 1em); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+/* ===== refonte UX : fenêtres séparées, saisies, parcours, téléphone ===== */
+.topbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.topbar .btn { min-height: 38px; padding: 6px 12px; font-size: 14px; position: relative; }
+.topbar .btn.on { border-color: var(--accent); background: var(--accent-soft); }
+.topbar .sh { display: none; }
+.topbar .cnt { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 11.5px; font-weight: 700; }
+/* fenêtres posées sur le panneau : la vue 3D reste visible */
+.side.winopen { overflow: hidden; }
+@media (min-width: 1101px) { .side.winopen { height: calc(100vh - 24px); } }
+.win { position: absolute; inset: 0; z-index: 8; background: var(--surface); border-radius: 14px; display: flex; flex-direction: column; min-height: 0; }
+.win-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 10px; border-bottom: 1px solid var(--line); }
+.win-head h3 { margin: 0; font-family: var(--f-cond); font-weight: 600; font-size: 21px; letter-spacing: .02em; }
+.win-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px 18px; overscroll-behavior: contain; }
+.win-body h4, .cfgsec h4 { font-family: var(--f-cond); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+.cfgsec { margin-bottom: 10px; }
+.presets button { font-size: 13px; }
+.ctabs button.on[aria-pressed="true"] { font-weight: 600; }
+.cfgtabs { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin: 4px 0 10px; gap: 5px; }
+.cfgtabs button { display: inline-flex; align-items: center; gap: 6px; position: relative; font-weight: 500; }
+.cfgtabs button .mic { width: 20px; height: 20px; font-size: 12px; border-radius: 5px; }
+.cfgtabs button.on { background: color-mix(in srgb, var(--mc) 14%, var(--surface)); border-color: var(--mc); }
+.cfgtabs .mdot, .fld.mod .fh label::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
+.cfgtabs .mdot { margin-left: 0; font-style: normal; }
+.cfgp { margin-bottom: 10px; }
+.cfgp .in { gap: 12px; padding: 10px 12px 12px; }
+.cfgw .fld, .win .fld { gap: 2px; }
+.fld .fh { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.fld .fh label { flex: 1 1 auto; display: block; font-size: 13px; color: var(--muted); }
+.vin { width: 10.5em; max-width: 52%; text-align: right; font-family: var(--f-mono); font-size: 13px; color: var(--fg); background: transparent; border: 1px solid transparent; border-bottom: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 6px; padding: 3px 6px; cursor: text; }
+.vin:hover { border-color: var(--line); background: var(--surface2); }
+.vin:focus { outline: none; border: 1px solid var(--accent); background: var(--surface); text-align: right; }
+.rz { flex: none; width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 14px; line-height: 1; padding: 0; cursor: pointer; visibility: hidden; }
+.mod > .fh > .rz, .fck.mod > .rz { visibility: visible; }
+.rz:hover { border-color: var(--accent); }
+.fck { display: flex; align-items: flex-start; gap: 6px; }
+.fck .chk { flex: 1 1 auto; }
+#cfgBody:not(.adv) [data-adv]:not(.mod) { display: none; }
+.cfgfoot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.cfgfoot .chk { flex: 1 1 220px; }
+.win .chal { margin: 8px 0 4px; }
+/* résumé de la pièce en tête de l'étape */
+.cfgsum { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 2px 0 10px; padding: 6px 10px; text-align: left; font-size: 12.5px; color: var(--muted); background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.cfgsum:hover { border-color: var(--accent); }
+.cfgsum .cs-a { color: var(--accent); font-weight: 600; }
+.cfgsum .cs-e { flex: none; color: var(--accent); font-weight: 600; }
+.cfgsum .cs-e::before { content: '⚙ '; }
+/* liens vers la documentation */
+.doclinks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.doclinks .dl-h { font-family: var(--f-cond); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-right: 2px; }
+.doclinks button { background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 12.5px; color: var(--fg); cursor: pointer; }
+.doclinks button:hover { border-color: var(--accent); }
+/* fenêtre Documentation */
+.doc-box { width: min(1180px, 100%); height: calc(100vh - 32px); height: calc(100dvh - 32px); max-height: none; display: flex; flex-direction: column; overflow: hidden; }
+.doc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 10px 0 8px; }
+.doc-bar .ctabs { margin: 0; }
+#docQ { flex: 1 1 240px; max-width: 420px; min-height: 36px; border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; background: var(--surface); color: var(--fg); font-size: 14px; }
+#docQ:focus { outline: none; border-color: var(--accent); }
+.doc-wrap { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+.doc-nav { overflow: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+.doc-nav button { display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; font-size: 13.5px; color: var(--fg); cursor: pointer; }
+.doc-nav button:hover { background: var(--surface2); border-color: var(--line); }
+.doc-nav .mic { width: 22px; height: 22px; font-size: 12px; }
+.doc-main { overflow: auto; min-height: 0; padding-right: 6px; position: relative; }
+.doc-main .mat { cursor: default; }
+.mat .mact { grid-column: 2; display: flex; justify-content: flex-end; }
+.btn.sm { min-height: 30px; padding: 3px 10px; font-size: 12.5px; }
+.flash { animation: flash 1.6s ease-out 1; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+/* menu Affichage de la vue */
+.viewpop { position: absolute; top: 52px; left: 10px; z-index: 6; width: min(340px, calc(100% - 20px)); max-height: calc(100% - 64px); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px 12px; display: grid; gap: 10px; overscroll-behavior: contain; }
+.viewpop .vph { display: flex; align-items: center; justify-content: space-between; }
+.viewpop .vph b { font-family: var(--f-cond); font-size: 16px; letter-spacing: .05em; text-transform: uppercase; }
+#viewFields { display: grid; gap: 10px; }
+#btnView.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.vp-size { display: none; position: absolute; top: 10px; right: 62px; z-index: 3; padding: 0 9px; cursor: pointer; color: var(--fg); }
+.vp.small .vp-size svg { transform: rotate(180deg); }
+/* parcours : actions, étapes faites, consigne près du bouton Suivant */
+.btn.quiet { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
+.btn.quiet:hover:not(:disabled) { color: var(--fg); border-color: var(--line); }
+.doc-main .mat.off { opacity: 1; }
+.kick { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#actsQ .btn.quiet { min-height: 28px; padding: 2px 8px; font-family: var(--f-body); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.st.done .n::after { content: ' ✓'; color: var(--accent); font-weight: 700; }
+.st.on.done .n::after { color: inherit; }
+.transport .nexthint { flex: 1 0 100%; margin: 0; }
+.nexthint b { color: var(--accent); }
+.dosectl .drow.v2 { display: grid; grid-template-columns: minmax(84px, 1fr) auto auto auto; grid-template-areas: none; align-items: center; gap: 6px; }
+.dosectl .drow.v2 > * { grid-area: auto; }
+.dosectl .drow.v2 .dpg { display: inline-flex; gap: 4px; }
+.dosectl .drow.v2 .dpm { width: auto; min-width: 38px; height: 30px; padding: 0 6px; font-size: 12.5px; font-family: var(--f-mono); }
+.dosectl .drow.v2 .dval { width: 72px; font-size: 13px; padding: 4px 6px; }
+.dhelp { font-size: 12.5px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.dhelp summary { cursor: pointer; font-weight: 600; color: var(--resin); }
+.dhelp ol { margin: 6px 0 8px; padding-left: 18px; color: var(--muted); }
+.dhelp ol b { color: var(--fg); font-variant-numeric: tabular-nums; }
+@media (max-width: 1300px) { .topbar .btn { padding: 6px 10px; } }
+/* tablette et téléphone : les fenêtres deviennent un volet en bas de l'écran */
+@media (max-width: 1100px) {
+  .win { position: fixed; left: 0; right: 0; bottom: 0; top: auto; height: min(62vh, 680px); height: min(62svh, 680px); z-index: 950; border-radius: 16px 16px 0 0; border-top: 1px solid var(--line); box-shadow: 0 -10px 30px rgba(0, 0, 0, .3); }
+  .side.winopen { overflow: visible; }
+  .doc-wrap { grid-template-columns: minmax(0, 1fr); }
+  .doc-nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0 0 4px; flex: none; }
+  .doc-nav button { flex: none; white-space: nowrap; border-color: var(--line); }
+  .doc-wrap { grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; }
+  .topbar { width: 100%; justify-content: stretch; }
+  .topbar .btn { flex: 1 1 0; justify-content: center; min-height: 44px; padding: 6px 8px; }
+  .topbar .lg { display: none; } .topbar .sh { display: inline; }
+  .win { height: 58svh; }
+  .vp.small { height: 24svh; min-height: 150px; }
+  .vp-size { display: inline-flex; }
+  /* étapes sur une ligne qui défile */
+  .stepper { display: flex; position: relative; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 2px; }
+  .stepper::-webkit-scrollbar { display: none; }
+  .stepper .st { flex: 0 0 auto; min-width: 92px; scroll-snap-align: center; }
+  /* commandes fixées en bas de l'écran */
+  .transport { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0, 0, 0, .14); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px 8px; flex-wrap: wrap; }
+  .transport #btnPrev { flex: 0 0 auto; min-width: 48px; justify-content: center; }
+  .transport #btnPrev .lbl { display: none; }
+  .transport #btnNext { flex: 1 1 auto; min-width: 0; justify-content: center; }
+  .transport .warp { order: 5; flex: 1 1 auto; } .transport .clock { order: 6; }
+  .transport .warp { font-size: 0; }
+  .transport .nexthint { order: 7; font-size: 12.5px; }
+  .transport.nowarp .warp, .transport.nowarp .clock { display: none; }
+  body { padding-bottom: 150px; }
+  #actsQ .btn.quiet, .doclinks button, #fieldSel { min-height: 40px; }
+  .tag3d b { font-size: 12px; }
+  .tag3d .txt, .tag3d { padding-top: 2px; padding-bottom: 2px; }
+  .legend { width: min(220px, 58%); padding: 5px 6px 4px; }
+  .legend select { font-size: 12px; }
+  .doc-box { height: calc(100dvh - 20px); padding: 10px 10px 8px; }
+  .rs-ov { padding: 10px; }
+}
+@media (pointer: coarse) {
+  .rz { width: 36px; height: 36px; }
+  .vin { min-height: 36px; }
+  .quiz > summary { min-height: 44px; display: flex; align-items: center; }
+  .sens button { width: 44px; height: 44px; }
+  .dosectl .drow.v2 .dpm { min-height: 44px; min-width: 44px; }
+  .doclinks button, .doc-nav button { min-height: 40px; }
+  .cfgtabs button, .presets button { min-height: 40px; }
+}
+@media (max-width: 420px) {
+  .dosectl .drow.v2 { grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "m n p"; }
+  .dosectl .drow.v2 > label { grid-area: l; } .dosectl .drow.v2 > .dpg:nth-of-type(1) { grid-area: m; } .dosectl .drow.v2 > .dnum { grid-area: n; justify-content: center; } .dosectl .drow.v2 > .dpg:last-child { grid-area: p; }
+}
 </style>
 
 <header class="top">
@@ -586,6 +734,11 @@ small, .hint, .note { font-size: max(12px, 1em); }
       <p class="sub">Simulation physique en temps réel · rendu 3D de l’outillage et des matériaux</p>
     </div>
   </div>
+  <nav class="topbar" aria-label="Fenêtres de l’application">
+    <button class="btn tb" id="btnCfg" type="button" aria-haspopup="dialog" aria-controls="cfgWin" aria-expanded="false"><span aria-hidden="true">⚙</span><span class="lg">Configurer la pièce</span><span class="sh">Pièce</span></button>
+    <button class="btn tb" id="btnAlea" type="button" aria-haspopup="dialog" aria-controls="aleaWin" aria-expanded="false"><span aria-hidden="true">⚠</span><span class="lg">Défis et aléas</span><span class="sh">Aléas</span><span class="cnt" id="aleaCnt" hidden></span></button>
+    <button class="btn tb" id="btnDoc" type="button" aria-haspopup="dialog" aria-controls="docOv"><span aria-hidden="true">📖</span><span class="lg">Documentation</span><span class="sh">Docs</span></button>
+  </nav>
 </header>
 
 <main class="app">
@@ -600,10 +753,16 @@ small, .hint, .note { font-size: max(12px, 1em); }
           <button data-v="iso" class="on" type="button">3D</button><button data-v="top" type="button">Dessus</button><button data-v="side" type="button">Profil</button><button data-v="close" type="button">Détail</button><button data-v="right" type="button">Côté droit</button>
         </div>
         <label class="chip" hidden><input type="checkbox" id="optExplode"> Écorché des couches</label>
-        <label class="chip"><input type="checkbox" id="optLabels" checked> Légendes</label>
-        <label class="chip" title="Bulles explicatives et messages d’information de la vue (les alertes importantes restent toujours affichées)"><input type="checkbox" id="optTips"> Info-bulles</label>
+        <button class="chip" id="btnView" type="button" aria-expanded="false" aria-controls="viewPop" title="Légendes, info-bulles, thème et réglages de la vue 3D">Affichage <span aria-hidden="true">▾</span></button>
         </div>
       </div>
+      <div class="viewpop" id="viewPop" hidden role="dialog" aria-label="Réglages d’affichage">
+        <div class="vph"><b>Affichage</b><button type="button" class="rs-x" id="viewPopX" aria-label="Fermer">✕</button></div>
+        <label class="chk"><input type="checkbox" id="optLabels" checked><span>Légendes<small>Noms des éléments du montage dans la vue</small></span></label>
+        <label class="chk"><input type="checkbox" id="optTips"><span>Info-bulles<small>Bulles explicatives et messages d’information (les alertes importantes restent toujours affichées)</small></span></label>
+        <div id="viewFields"></div>
+      </div>
+      <button class="chip vp-size" id="btnVpSize" type="button" aria-pressed="false" title="Réduire la vue 3D" aria-label="Réduire la vue 3D"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 9l7 6 7-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="alerts" id="alerts"></div>
       <div id="srLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
       <div class="alertbar" id="alertBar" hidden><i></i></div>
@@ -638,7 +797,7 @@ small, .hint, .note { font-size: max(12px, 1em); }
     </div>
     <nav class="stepper" id="stepper" aria-label="Étapes du procédé"></nav>
     <div class="transport">
-      <button class="btn" id="btnPrev" type="button">← Précédent</button>
+      <button class="btn" id="btnPrev" type="button" aria-label="Étape précédente">←<span class="lbl"> Précédent</span></button>
       <button class="btn primary" id="btnNext" type="button" aria-describedby="nextHint">Étape suivante →</button>
       <button class="btn icon" id="btnReplay" type="button" title="Revenir au début de l’étape" aria-label="Revenir au début de l’étape">⏮</button>
       <button class="btn icon" id="btnSkip" type="button" title="Aller à la fin de l’étape" aria-label="Aller à la fin de l’étape">⏭</button>
@@ -652,20 +811,17 @@ small, .hint, .note { font-size: max(12px, 1em); }
         </div>
       </div>
       <span class="clock" id="clock">00:00</span>
+      <p class="nexthint" id="nextHint" hidden></p>
     </div>
-    <p class="nexthint" id="nextHint" hidden></p>
   </section>
 
   <aside class="side card">
     <div class="tabs" role="tablist" aria-label="Panneaux">
       <button class="on" data-t="step" type="button" role="tab" id="tab-step" aria-controls="pane-step" aria-selected="true" tabindex="0">Étape</button>
       <button data-t="mes" type="button" role="tab" id="tab-mes" aria-controls="pane-mes" aria-selected="false" tabindex="-1">Mesures</button>
-      <button data-t="par" type="button" role="tab" id="tab-par" aria-controls="pane-par" aria-selected="false" tabindex="-1">Paramètres</button>
-      <button data-t="mat" type="button" role="tab" id="tab-mat" aria-controls="pane-mat" aria-selected="false" tabindex="-1">Matériaux</button>
-      <button data-t="mod" type="button" role="tab" id="tab-mod" aria-controls="pane-mod" aria-selected="false" tabindex="-1">Modèles</button>
+      <button data-t="mat" type="button" role="tab" id="tab-mat" aria-controls="pane-mat" aria-selected="false" tabindex="-1">Empilement</button>
     </div>
     <div class="pane on" id="pane-step"></div>
-    <div class="pane" id="pane-par"></div>
     <div class="pane" id="pane-mes"><div class="mescharts">
   <div class="card panel">
     <h3>Coupe longitudinale</h3>
@@ -689,7 +845,14 @@ small, .hint, .note { font-size: max(12px, 1em); }
   </div>
 </div><div id="mesLog"></div></div>
     <div class="pane" id="pane-mat"></div>
-    <div class="pane" id="pane-mod"></div>
+    <section class="win" id="cfgWin" hidden role="dialog" aria-labelledby="cfgTitle">
+      <div class="win-head"><h3 id="cfgTitle">Configurer la pièce</h3><button type="button" class="rs-x" data-close aria-label="Fermer">✕</button></div>
+      <div class="win-body" id="cfgBody"></div>
+    </section>
+    <section class="win" id="aleaWin" hidden role="dialog" aria-labelledby="aleaTitle">
+      <div class="win-head"><h3 id="aleaTitle">Défis et aléas</h3><button type="button" class="rs-x" data-close aria-label="Fermer">✕</button></div>
+      <div class="win-body" id="aleaBody"></div>
+    </section>
   </aside>
 </main>
 
@@ -704,6 +867,14 @@ small, .hint, .note { font-size: max(12px, 1em); }
   <div class="rs-box card tds" role="dialog" aria-modal="true" aria-labelledby="tdsTitle">
     <div class="rs-head"><h3 id="tdsTitle">Fiche technique</h3><button type="button" class="rs-x" id="tdsClose" aria-label="Fermer">✕</button></div>
     <div id="tdsBody"></div>
+  </div>
+</div>
+<div class="rs-ov" id="docOv" hidden>
+  <div class="rs-box card doc-box" role="dialog" aria-modal="true" aria-labelledby="docTitle">
+    <div class="rs-head"><h3 id="docTitle">Documentation</h3><button type="button" class="rs-x" id="docClose" aria-label="Fermer">✕</button></div>
+    <div class="doc-bar"><div class="ctabs" id="docTabs" role="tablist"><button type="button" data-d="fiches" role="tab">Fiches matériaux</button><button type="button" data-d="models" role="tab">Modèles physiques</button></div>
+      <input type="search" id="docQ" placeholder="Rechercher (ex. perméabilité, mastic, Tg)" aria-label="Rechercher dans la documentation" autocomplete="off"></div>
+    <div class="doc-wrap"><nav class="doc-nav" id="docNav" aria-label="Sommaire"></nav><div class="doc-main" id="docMain"></div></div>
   </div>
 </div>
 <div class="rs-ov" id="rsOv" hidden>
@@ -6842,7 +7013,7 @@ html: () => `
       <li>Sur la coupe, on voit la résine descendre ; passez aux champs <b>Pression</b> ou <b>Isochrones</b> pour lire les phénomènes.</li></ul>
       <h3>Pourquoi</h3>
       <p>La pression de résine passe d’environ 1 bar à l’entrée au vide à l’évent. Là où elle est haute, le renfort se relâche et <b>gonfle</b> (plus épais) ; là où elle est basse, il reste compacté. Le temps de remplissage croît comme <b>μ·L²</b> : une pièce deux fois plus longue demande quatre fois plus de temps.</p>
-      <p>En injection par un <b>point central</b>, le front dans le renfort est une <b>ellipse</b> dont le rapport des axes vaut √(K<sub>x</sub>/K<sub>y</sub>) : allongée pour un empilement unidirectionnel, ronde pour un quasi-isotrope ou un tissu équilibré. La grille drainante, à peu près isotrope, arrondit le front : pour voir l’anisotropie du renfort, retirez-la (Paramètres › Alimentation).</p>
+      <p>En injection par un <b>point central</b>, le front dans le renfort est une <b>ellipse</b> dont le rapport des axes vaut √(K<sub>x</sub>/K<sub>y</sub>) : allongée pour un empilement unidirectionnel, ronde pour un quasi-isotrope ou un tissu équilibré. La grille drainante, à peu près isotrope, arrondit le front : pour voir l’anisotropie du renfort, retirez-la (Configurer la pièce › Alimentation).</p>
       ${params.sandwich ? '<p>En <b>sandwich</b>, l’âme en mousse est imperméable : la résine circule dans ses <b>rainures</b>, qui la distribuent sous chaque peau, et traverse l’âme par ses <b>perforations</b>.  La ligne d’entrée alimente aussi les rainures de l’âme : les deux peaux se remplissent en même temps. Des rainures trop rapides devancent les peaux et peuvent y enfermer de l’air.</p>' : ''}
       ${params.layout === 'seq' ? '<p>En <b>infusion séquentielle</b>, une seconde ligne d’entrée est posée en travers de la pièce, à mi-longueur. Quand le front l’a dépassée, on ouvre son robinet : la résine n’a plus à traverser toute la pièce, le temps de remplissage est fortement réduit. Ouverte trop tôt, elle lance un second front qui vient à la rencontre du premier et piège l’air entre eux.</p>' : ''}
       ${fillEq()}
@@ -6871,7 +7042,7 @@ html: () => `
       <li>L’air de l’étuve chauffe la pièce <b>par la bâche</b> ; le moule en bois, isolant, chauffe lentement : la pièce suit la consigne <b>avec un retard</b> que seul le thermocouple révèle. Choisissez le champ <b>Conversion α</b> pour voir le durcissement progresser, ou <b>Température</b> pour l’exotherme.</li>
       <li>La réaction dégage de la chaleur ; le bois l’évacue mal : dans les zones épaisses, ou si la montée est trop rapide, la pièce <b>dépasse la consigne</b> (exotherme).</li></ul>
       <h3>Pourquoi</h3>
-      <p>La vitesse de réaction double environ tous les 10 °C (loi d’Arrhenius). Quand la température de transition vitreuse T<sub>g</sub> dépasse celle de la pièce, la matière se <b>vitrifie</b> et la réaction s’arrête presque (contrôle par la diffusion) : la T<sub>g</sub> plafonne vers T<sub>cuisson</sub> + 15 à 20 °C. Pour approcher la T<sub>g</sub> maximale de la résine, il faut une <b>post-cuisson</b> plus chaude (Paramètres › Cycle de cuisson).</p>
+      <p>La vitesse de réaction double environ tous les 10 °C (loi d’Arrhenius). Quand la température de transition vitreuse T<sub>g</sub> dépasse celle de la pièce, la matière se <b>vitrifie</b> et la réaction s’arrête presque (contrôle par la diffusion) : la T<sub>g</sub> plafonne vers T<sub>cuisson</sub> + 15 à 20 °C. Pour approcher la T<sub>g</sub> maximale de la résine, il faut une <b>post-cuisson</b> plus chaude (Configurer la pièce › Cuisson).</p>
       <div class="eq">dα/dt = (k₁ + k₂αᵐ)(1 − α)ⁿ · f<sub>diff</sub><br>C dT/dt = ρ ΔH h<sub>r</sub> dα/dt + h<sub>air</sub>(T<sub>étuve</sub> − T) + K<sub>moule</sub>(T<sub>moule</sub> − T)<small>Cinétique de Kamal–Sourour et bilan thermique de la pièce : chauffée par l’air côté bâche, reliée au moule bois qui chauffe lentement.</small></div>
       <div class="callout"><b>Vide pendant la polymérisation</b> : pour l’étuve, le montage est débranché de la pompe. Évent fermé, la bâche reste sous vide et la pièce reste compactée. Évent ouvert, l’air entre, la pression remonte dans le stratifié : le renfort se décompacte (pièce plus épaisse, V<sub>f</sub> plus bas) et l’air remplit les pores gagnés avant le gel.</div>`,
 live: () => [],
@@ -6992,7 +7163,7 @@ const L = layers(), hl = app.stage ? app.stage.hlId : null, ex = $('#optExplode'
 const stackIds = ['bag', 'dm', 'perf', 'peel', 'plies'].concat(app.sim.core ? ['core'] : [], ['release', 'mold']);
 app.matHide = app.matHide || {};
 const thTxt = v => v == null ? '' : v < 0.1 ? (v * 1000).toFixed(0) + ' µm' : v >= 10 ? v.toFixed(0) + ' mm' : v.toFixed(2) + ' mm';
-let h = '<p>L’empilement, du film à vide jusqu’au moule. Touchez une couche pour la faire clignoter dans la vue 3D. Toutes les couches sont affichées à la même échelle verticale (réglable dans Paramètres › Affichage), avec une épaisseur minimale pour les films les plus fins.</p>';
+let h = '<p>L’empilement, du film à vide jusqu’au moule. Touchez une couche pour la faire clignoter dans la vue 3D ; la case de gauche l’affiche ou la masque. Toutes les couches sont à la même échelle verticale (réglable dans le menu Affichage de la vue), avec une épaisseur minimale pour les films les plus fins.</p>';
 h += '<div class="actions" style="margin-top:4px"><button class="btn ' + (ex ? '' : 'primary') + '" type="button" id="matEx">' + (ex ? 'Revenir à la vue assemblée' : 'Afficher l’écorché des couches') + '</button>' + (hl ? '<button class="btn" type="button" id="matClr">Arrêter la surbrillance</button>' : '') + '</div>';
 h += '<div class="stackviz">';
 const vis = [6, 10, 5, 7, 26].concat(app.sim.core ? [20] : [], [4, 14]);
@@ -7002,26 +7173,10 @@ const absent = app.phase < l.ph || app.phase > (l.to == null ? 99 : l.to) || l.o
 const hid = !!app.matHide[id];
 h += '<div class="svr' + (hid ? ' hid' : '') + '">' + '<label class="eye" title="Afficher cette couche dans la vue 3D"><input type="checkbox" data-hide="' + id + '"' + (hid ? '' : ' checked') + ' aria-label="Afficher ' + l.nm + ' dans la vue 3D"></label>' + '<button type="button" class="sv' + (absent ? ' off' : '') + (hl === id ? ' on' : '') + '" data-l="' + id + '" style="min-height:' + (22 + vis[i]) + 'px"><span class="bar" style="background:' + l.sw + (id === 'perf' ? ';background-image:radial-gradient(circle,#3a0d18 1.2px,transparent 1.6px);background-size:7px 7px' : id === 'peel' ? ';background-image:linear-gradient(0deg,transparent 30%,#2f6fe8 30% 42%,transparent 42% 64%,#e3262d 64% 76%,transparent 76%)' : id === 'mold' ? ';background-image:linear-gradient(180deg,#0f2a1a 0 22%,#c99a62 22%)' : id === 'dm' ? ';background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.25) 5px 7px)' : id === 'plies' ? ';background-image:repeating-linear-gradient(0deg,transparent 0 4px,rgba(255,255,255,.16) 4px 5px)' : '') + '"></span><span class="nm">' + l.nm + '</span><span class="th">' + thTxt(l.th) + '</span></button>' + '</div>';
 });
-h += '</div><p class="note">Épaisseurs non à l’échelle. Couches grisées : pas encore posées, ou déjà retirées, à cette étape.</p><h3>Fiches</h3>';
-const MATG = [['Moule et préparation', 'moule', ['mold', 'release']], ['Renfort', 'renfort', ['plies']], ['Résine et dosage', 'resine', ['resin', 'pot']],
-['Consommables d’infusion', 'conso', ['peel', 'perf', 'dm', 'bag', 'tape']], ['Alimentation et évent', 'flux', ['spiral', 'plug', 'brake', 'hose']],
-['Système de vide', 'vide', ['equip']], ['Instrumentation', 'jumeau', ['sensors', 'tc']]];
-const known = MATG.reduce((a, g) => a.concat(g[2]), []), rest = L.filter(l => known.indexOf(l.id) < 0).map(l => l.id);
-if (rest.length) MATG.push(['Autres', 'num', rest]);
-app.matOpen = app.matOpen || {};
-MATG.sort((a, b) => thRank(a[1]) - thRank(b[1]));
-MATG.forEach(([g, tk, ids]) => { const ic = THEMES[tk][0], col = THEMES[tk][1];
-const ls = ids.map(id => L.find(l => l.id === id)).filter(Boolean); if (!ls.length) return;
-const open = app.matOpen[g] || ids.indexOf(hl) >= 0;
-h += '<details class="grp mgrp" data-g="' + g + '" style="--mc:' + col + '"' + (open ? ' open' : '') + '><summary><span class="mic">' + ic + '</span><span class="mt">' + g + '</span></summary><div class="in">';
-ls.forEach(l => {
-const gone = app.phase > (l.to == null ? 99 : l.to), absent = app.phase < l.ph || gone || l.off;
-h += '<button type="button" class="mat' + (absent ? ' off' : '') + (hl === l.id ? ' on' : '') + '" data-l="' + l.id + '"><span class="sw" style="background:' + l.sw + '"></span><span><b>' + l.nm + '</b><br><span class="mm">' + l.mat + (gone ? ' · retiré à l’étape ' + (l.to + 2) : absent && !l.off ? ' · posé à l’étape ' + (l.ph + 1) : '') + '</span></span><span class="ro">' + l.role + '</span>' + (l.tags.length ? '<span class="tg">' + l.tags.map(t => '<span>' + t + '</span>').join('') + '</span>' : '') + '</button>';
-});
-h += '</div></details>';
-});
+h += '</div><p class="note">Épaisseurs non à l’échelle. Couches grisées : pas encore posées, ou déjà retirées, à cette étape.</p><div class="actions"><button class="btn" type="button" id="matDoc">📖 Fiches de tous les matériaux</button></div>';
 host.innerHTML = h;
-$$('details[data-g]', host).forEach(d => d.addEventListener('toggle', () => { app.matOpen[d.dataset.g] = d.open; }));
+{ const md = $('#matDoc', host); if (md) md.addEventListener('click', () => openDoc('fiches')); }
+if (!$('#docOv').hidden && app.docTab === 'fiches') renderDoc();
 $$('[data-hide]', host).forEach(b => b.addEventListener('change', () => { const id = b.dataset.hide; app.matHide[id] = !b.checked; if (app.stage) app.stage.matHide = app.matHide; renderMaterials(); }));
 $$('[data-l]', host).forEach(b => b.addEventListener('click', () => { const id = b.dataset.l; if (app.stage) app.stage.setHighlight(app.stage.hlId === id ? null : id); renderMaterials(); }));
 const be = $('#matEx', host); if (be) be.addEventListener('click', () => { const c = $('#optExplode'); c.checked = !c.checked; c.dispatchEvent(new Event('change')); });
@@ -7029,7 +7184,7 @@ const bc = $('#matClr', host); if (bc) bc.addEventListener('click', () => { app.
 }
 const SCHEMA = [
 {
-g: 'Pièce et renfort', th: 'renfort', f: [
+g: 'Pièce et renfort', s: 'Pièce', w: 'cfg', th: 'renfort', f: [
 { k: 'L', t: 'range', min: 0.4, max: 2.0, step: 0.05, lab: 'Longueur', fmt: v => (v * 100).toFixed(0) + ' cm' },
 { k: 'W', t: 'range', min: 0.1, max: 0.8, step: 0.05, lab: 'Largeur', fmt: v => (v * 100).toFixed(0) + ' cm' },
 { k: 'fabric', t: 'select', lab: 'Renfort', opts: () => Object.values(FABRICS).map(f => [f.id, f.name]) },
@@ -7040,10 +7195,12 @@ g: 'Pièce et renfort', th: 'renfort', f: [
 { k: 'grooveS', dep: 'sandwich', t: 'range', min: 0.01, max: 0.05, step: 0.0025, lab: 'Pas des rainures (2 × 2 mm, deux directions)', fmt: v => (v * 1000).toFixed(1).replace('.0', '').replace('.', ',') + ' mm' },
 { k: 'perfS', dep: 'sandwich', t: 'range', min: 0.01, max: 0.05, step: 0.0025, lab: 'Pas des perforations (Ø 2 mm)', fmt: v => (v * 1000).toFixed(1).replace('.0', '').replace('.', ',') + ' mm' },
 { k: 'grooveFaces', dep: 'sandwich', t: 'select', lab: 'Rainures de l’âme', opts: () => [['both', 'Sur les deux faces'], ['bottom', 'Sur la face basse seulement (la face haute ne débouche que par les perforations)']] },
+{ k: 'pyramid', t: 'check', lab: 'Pièce non plane : pyramide tronquée au centre', sub: 'Hauteur 96 mm, faces à 60°, base carrée de 26 cm, sommet plat de 15 cm, épaisseur constante ; sur les faces inclinées, les fibres suivent les géodésiques et la perméabilité est projetée ; tissu cisaillé dans les coins, pontage de la bâche aux arêtes (géométrie connue du jumeau)' },
+{ k: 'pyrBridge', dep: 'pyramid', t: 'range', min: 0, max: 0.02, step: 0.001, lab: 'Pontage de la bâche aux arêtes de la pyramide', fmt: v => (v * 1000).toFixed(0) + ' mm' },
 ]
 },
 {
-g: 'Alimentation et grille drainante', th: 'conso', f: [
+g: 'Alimentation et grille drainante', s: 'Alimentation', w: 'cfg', th: 'conso', f: [
 { k: 'dmOn', t: 'check', lab: 'Grille drainante', sub: 'Désactivée : écoulement seulement dans le plan du renfort' },
 { k: 'dmType', t: 'select', lab: 'Type de grille drainante', opts: () => Object.keys(DM_PRESETS).map(k => [k, DM_PRESETS[k].name]) },
 { k: 'dmCov', t: 'range', min: 0.3, max: 1, step: 0.05, lab: 'Couverture de la grille drainante', fmt: v => (v * 100).toFixed(0) + ' %' },
@@ -7051,14 +7208,14 @@ g: 'Alimentation et grille drainante', th: 'conso', f: [
 ]
 },
 {
-g: 'Procédé', th: 'vide', f: [
+g: 'Procédé', s: 'Procédé', w: 'cfg', th: 'vide', f: [
 { k: 'Pvac', t: 'range', min: 500, max: 80000, step: 500, lab: 'Pression limite de la pompe', fmt: v => (v / 1e5).toFixed(3) + ' bar' },
 { k: 'Tmold', t: 'range', min: 15, max: 120, step: 1, lab: 'Température du moule (infusion)', fmt: v => v + ' °C' },
 { k: 'brake', t: 'check', lab: 'Frein à résine sous l’évent', sub: 'Feutre qui ralentit la résine avant le tuyau d’évent' },
 ]
 },
 {
-g: 'Résine', th: 'resine', f: [
+g: 'Résine', s: 'Résine', w: 'cfg', th: 'resine', f: [
 { k: 'resin', t: 'select', lab: 'Système de résine', opts: () => Object.values(RESINS).map(r => [r.id, r.name]), note: () => RESINS[params.resin].note || '' },
 { k: 'Tpot', t: 'range', min: 15, max: 100, step: 1, lab: 'Température du pot', fmt: v => v + ' °C' },
 { k: 'delayMin', t: 'range', min: 0, max: 120, step: 5, lab: 'Délai mélange → infusion', fmt: v => v + ' min' },
@@ -7066,7 +7223,7 @@ g: 'Résine', th: 'resine', f: [
 ]
 },
 {
-g: 'Cycle de cuisson', th: 'therm', f: [
+g: 'Cycle de cuisson', s: 'Cuisson', w: 'cfg', th: 'therm', f: [
 { k: 'cure.Tc', t: 'range', min: 40, max: 200, step: 5, lab: 'Température de palier', fmt: v => v + ' °C' },
 { k: 'cure.ramp', t: 'range', min: 0.5, max: 5, step: 0.5, lab: 'Vitesse de montée', fmt: v => v.toFixed(1) + ' K/min' },
 { k: 'cure.dwell', t: 'range', min: 20, max: 240, step: 10, lab: 'Durée du palier', fmt: v => v + ' min' },
@@ -7076,7 +7233,7 @@ g: 'Cycle de cuisson', th: 'therm', f: [
 ]
 },
 {
-g: 'Aléas (inconnus du jumeau prédictif)', th: 'alea', f: [
+g: 'Aléas (inconnus du jumeau prédictif)', s: 'Aléas', w: 'alea', th: 'alea', f: [
 { k: 'fiberMoist', t: 'range', min: 0, max: 8, step: 0.5, lab: 'Humidité des fibres', fmt: v => (v ? String(v).replace('.', ',') + ' % en masse' : 'sèches'), note: () => 'Fibres stockées à l’air humide (surtout le lin) : sous vide, une partie de l’eau désorbe ; le reste bout au passage de la résine si la pression est sous sa pression de vapeur (≈ 23 mbar à 20 °C). Avec le vide par défaut (50 mbar absolus), l’eau ne bout pas : l’effet n’apparaît qu’avec un vide plus poussé (régulateur sous ≈ 0,02 bar) ou un moule chaud.' },
 { k: 'noRelease', t: 'check', lab: 'Moule sans démoulant', sub: 'Le démoulant n’a pas été passé : si l’étape Moule n’est pas faite, la résine colle au gelcoat et la pièce s’arrache au démoulage' },
 { k: 'leak', t: 'check', lab: 'Fuite dans le sac', sub: 'Le vide remonte : pression de résine plus haute, vides injectés' },
@@ -7091,12 +7248,10 @@ g: 'Aléas (inconnus du jumeau prédictif)', th: 'alea', f: [
 { k: 'pleatLen', dep: 'pleatNet', t: 'range', min: 0.1, max: 1.2, step: 0.05, lab: 'Longueur moyenne des plis', fmt: v => Math.round(v * 100) + ' cm' },
 { k: 'pleatH', dep: 'pleatNet', t: 'range', min: 0.003, max: 0.03, step: 0.001, lab: 'Hauteur moyenne des plis', fmt: v => (v * 1000).toFixed(0) + ' mm' },
 { k: 'pleatOpen', dep: 'pleatNet', t: 'range', min: 0.05, max: 0.5, step: 0.05, lab: 'Ouverture des plis (pied / hauteur)', fmt: v => Math.round(v * 100) + ' % · 1 cm → ' + (v * 10).toFixed(1) + ' mm' },
-{ k: 'pyramid', t: 'check', lab: 'Pièce non plane : pyramide tronquée au centre', sub: 'Hauteur 96 mm, faces à 60°, base carrée de 26 cm, sommet plat de 15 cm, épaisseur constante ; sur les faces inclinées, les fibres suivent les géodésiques et la perméabilité est projetée ; tissu cisaillé dans les coins, pontage de la bâche aux arêtes (géométrie connue du jumeau)' },
-{ k: 'pyrBridge', dep: 'pyramid', t: 'range', min: 0, max: 0.02, step: 0.001, lab: 'Pontage de la bâche aux arêtes de la pyramide', fmt: v => (v * 1000).toFixed(0) + ' mm' }
 ]
 },
 {
-g: 'Affichage', th: 'aff', f: [
+g: 'Affichage', s: 'Affichage', w: 'view', th: 'aff', f: [
 { k: 'view.theme', t: 'select', lab: 'Thème', opts: () => [['auto', 'Automatique (selon le système)'], ['light', 'Clair'], ['dark', 'Sombre']] },
 { k: 'view.zex', t: 'range', min: 1, max: 10, step: 0.5, lab: 'Exagération verticale (toutes couches)', fmt: v => '×' + v },
 { k: 'view.hq', t: 'check', lab: 'Qualité maximale', sub: 'Ombres et résolution élevées' },
@@ -7114,12 +7269,31 @@ const THEME_ORDER = ['moule', 'renfort', 'conso', 'vide', 'resine', 'flux', 'the
 const thRank = t => { const i = THEME_ORDER.indexOf(t); return i < 0 ? 99 : i; };
 const THEMES = {moule: ['▭', '#a0703a'], renfort: ['▤', '#8a5bd1'], flux: ['⇄', '#e07b2a'], conso: ['≡', '#3b9a5b'], vide: ['◎', '#4a97b8'], resine: ['⚗', '#2f5fa8'], therm: ['♨', '#d1543b'], alea: ['⚠', '#c98a1b'], jumeau: ['◈', '#1aa39a'], num: ['▦', '#6b7a90'], aff: ['◐', '#8a8f98']};
 const MODELS = [["Géométrie et schéma numérique", "▦", "#6b7a90", [{"t": "Modèle 2,5D à deux couches", "m": "La pièce est décrite dans son plan (x, z) par une grille de nx × ny mailles. Chaque maille porte deux nœuds superposés, reliés à travers l’épaisseur : la grille drainante (si elle couvre la maille) et le renfort.", "eq": ["Δx = L / nx,  Δz = W / ny"], "v": [["L, W", "longueur, largeur de la plaque", "m"], ["nx, ny", "nombre de mailles (48 × 24)", "–"], ["Δx, Δz", "pas du maillage", "m"], ["h_p", "épaisseur du renfort", "m"], ["h_d", "épaisseur de la grille drainante", "m"]], "l": "Pas de calcul dans l’épaisseur du renfort, hormis le remplissage par le dessus depuis la grille."}, {"t": "Pression : volumes finis implicites", "m": "Dans la zone saturée, la pression vérifie le bilan de masse de Darcy avec le stockage de compaction. Le flux entre deux mailles utilise la moyenne harmonique des transmissivités. Le système est résolu par gradient conjugué.", "eq": ["Σ g_ij·(P_j − P_i) = C_i·dP_i/dt", "g_ij = 2·T_i·T_j / ((T_i + T_j)·μ) · w / d"], "v": [["P", "pression de la résine", "Pa"], ["g_ij", "conductance entre deux mailles", "m³/(Pa·s)"], ["T = K·h", "transmissivité de la couche", "m³"], ["w, d", "largeur de la face, distance entre centres", "m"], ["C", "capacité de stockage (compaction)", "m³/Pa"], ["μ", "viscosité", "Pa·s"]], "l": "Résine incompressible ; écoulement lent, sans inertie ; pas de pression capillaire au front."}, {"t": "Front : remplissage explicite (volumes de fluide)", "m": "Chaque maille non saturée se remplit du débit qui y entre. Le front ne remplit que l’espace entre les mèches, (1 − χ)·V_pore ; l’intérieur des mèches se remplit ensuite, derrière le front (zone partiellement saturée). Le pas de temps limite l’avancée à Δf ≤ 0,25 par pas. Une maille est déclarée pleine à f ≥ 0,97.", "eq": ["f ← f + Q·Δt / ((1 − χ)·V_pore)", "V_pore = A·√g·h_p·(1 − Vf)"], "v": [["f", "saturation de la maille", "–"], ["Q", "débit entrant", "m³/s"], ["Δt", "pas de temps", "s"], ["V_pore", "volume des pores de la maille", "m³"], ["A", "aire de la maille dans le plan", "m²"], ["√g", "facteur d’aire (surface réelle / projetée)", "–"], ["χ", "part des pores située dans les mèches (0,22 à 0,42 selon le tissu)", "–"]], "l": "Le seuil de 0,97 crée un écart de bilan de l’ordre du pourcent ; le front est diffus sur une maille."}, {"t": "Schéma à 9 points pour le tenseur", "m": "Le terme croisé T_xz d’un tenseur de perméabilité (renfort ou grille cisaillés) passe par des liaisons diagonales ; les liaisons axiales sont réduites d’autant (schéma à coefficients positifs). La matrice reste symétrique définie positive.", "eq": ["g_axe ∝ T_xx − |T_xz|,  g_diag ∝ |T_xz| / 2"], "v": [["T_xx, T_zz, T_xz", "composantes du tenseur de transmissivité projeté", "m³"]], "l": "Exige |T_xz| ≤ min(T_xx, T_zz) (écrêté à 0,9 × ce minimum) ; mailles carrées."}, {"t": "Validations effectuées", "m": "Front 1D : x_f² ∝ t à 2,7 % près de Darcy avec les propriétés du jumeau. Injection centrale : +24 % (point d’injection d’une maille). Bilan de résine < 1 % (0,2 % avec la pyramide). Conductance d’un pli ou d’un canal de bord en régime établi : écart < 1,2 %. Retard derrière la pyramide : sous la borne du calcul 1D en série.", "eq": [], "v": [], "l": "Pas de comparaison à un essai instrumenté."}]], ["Écoulement (Darcy)", "≋", "#2f7fd1", [{"t": "Loi de Darcy et conservation de la masse", "m": "La vitesse de Darcy (débit par unité de section) est proportionnelle au gradient de pression. La résine n’occupe que les pores : la vitesse réelle dans les pores vaut q/φ, et le volume à remplir est φ·h par unité de surface.", "eq": ["q = −(K / μ)·∇P", "u = q / φ,  φ = 1 − Vf", "∂(φ·h·S)/∂t + ∇·(h·q) = 0", "1D : x_f = √(2·K·ΔP·t / (φ·μ))"], "v": [["q", "vitesse de Darcy", "m/s"], ["u", "vitesse moyenne dans les pores", "m/s"], ["K", "perméabilité", "m²"], ["μ", "viscosité dynamique", "Pa·s"], ["∇P", "gradient de pression", "Pa/m"], ["φ", "porosité (fraction de vide du renfort)", "–"], ["Vf", "taux volumique de fibres", "–"], ["S", "saturation", "–"], ["ΔP", "pression motrice (entrée − évent)", "Pa"], ["x_f", "position du front", "m"], ["t", "temps", "s"]], "l": "Fluide newtonien ; pas de pression capillaire au front (elle n’agit que dans les mèches) ; l’intérieur des mèches se remplit derrière le front (voir Phénomènes avancés › Zone partiellement saturée)."}, {"t": "Nombre capillaire", "m": "Rapport entre forces visqueuses et capillaires au front : il fixe la formation des vides (voir Air et vides).", "eq": ["Ca = μ·u / γ"], "v": [["Ca", "nombre capillaire", "–"], ["γ", "tension de surface de la résine", "N/m"]], "l": "La tension de surface n’intervient que par Ca."}, {"t": "Couplage grille drainante / renfort", "m": "La résine court dans la grille puis descend dans le renfort à travers son épaisseur ; tant que le renfort n’est pas plein, la distance d’écoulement est la hauteur déjà remplie.", "eq": ["g_z = K_z·A / (μ·z),  z = max(f·h_p, 0,03·h_p)"], "v": [["K_z", "perméabilité à travers l’épaisseur", "m²"], ["z", "hauteur remplie", "m"]], "l": "Remplissage vertical uniforme dans la maille."}, {"t": "Infusion séquentielle", "m": "Seconde ligne d’entrée posée en travers de la pièce, sur la grille drainante, à mi-longueur ; c’est un nœud à pression imposée (celle du pot) quand son robinet est ouvert, un nœud ordinaire sinon. L’opérateur l’ouvre ; quand l’étape est passée (et pour le jumeau prédictif), elle s’ouvre d’elle-même dès que la moitié de ses nœuds est imprégnée (le front l’a dépassée).", "eq": ["P = P_entrée sur une ligne ouverte", "t_f ≈ n · t_f(L / n) = t_f(L) / n"], "v": [["n", "nombre de lignes d’entrée", "–"], ["P_entrée", "pression du pot (atmosphérique)", "Pa"]], "l": "Dérivations amorcées instantanément ; ligne fermée sans canal propre (la spirale fermée ne conduit plus que par la grille drainante)."}]], ["Perméabilité", "⇶", "#1aa39a", [{"t": "Kozeny–Carman", "m": "La perméabilité suit le taux de fibres local (compaction, cisaillement).", "eq": ["K = K₀ · [(1 − Vf)³ / Vf²] / [(1 − Vf,réf)³ / Vf,réf²]"], "v": [["K₀", "perméabilité de référence du tissu", "m²"], ["Vf,réf", "taux de fibres de référence", "–"]], "l": "Constante de Kozeny unique par tissu ; double échelle (mèches / inter-mèches) ignorée."}, {"t": "Empilement et hétérogénéité", "m": "Perméabilités dans le plan moyennées sur les orientations des plis ; perméabilité transverse par moyenne harmonique ; perméabilité uniforme par défaut. L’aléa « Déformation du renfort » ajoute des défauts de drapage : l’orientation des mèches s’écarte de la direction voulue (δθ, écart type réglable, 1,5° par défaut) et le tissu se cisaille (δγ, 1° par défaut), en champs aléatoires lissés. Le tenseur de perméabilité tourne et se déforme localement, et la texture du renfort suit la déformation.", "eq": ["K_x = K₀·f_x(θ₁…θₙ),  K_z⁻¹ = moyenne des K_z,i⁻¹", "e₁ ← R(δθ + δγ/2)·e₁,  e₂ ← R(δθ − δγ/2)·e₂", "K = √g·(K₁ e₁⊗e₁ + K₂ e₂⊗e₂)"], "v": [["θᵢ", "orientation du pli i", "°"], ["f_x, f_y", "facteurs d’orientation", "–"], ["δθ", "écart local d’orientation des mèches", "°"], ["δγ", "cisaillement local du tissu", "°"], ["e₁, e₂", "directions locales des mèches", "–"]], "l": "Pas d’imbrication (nesting) ; même champ d’hétérogénéité pour toute l’épaisseur."}, {"t": "Tenseur drapé et cisaillé", "m": "Le tissu cisaillé a des mèches non orthogonales : sa perméabilité est la somme des canaux le long des mèches, avec la correction de Kozeny–Carman pour la densité de fibres augmentée ; elle est projetée sur le plan de calcul.", "eq": ["K = k₁·e₁e₁ + k₂·e₂e₂,  Vf' = Vf / cos γ", "T_ab = √g·h·Σ kᵢ·eᵢ,a·eᵢ,b"], "v": [["e₁, e₂", "directions unitaires de la chaîne et de la trame", "–"], ["k₁, k₂", "perméabilités le long des mèches", "m²"], ["γ", "angle de cisaillement", "°"], ["√g", "facteur d’aire", "–"]], "l": "Axes principaux fixés par la géométrie des mèches ; anisotropie 1 ± sin γ pour un tissu équilibré."}, {"t": "Grille drainante", "m": "Couche très perméable sur une partie de la longueur ; sur une forme, elle suit le cisaillement de l’empilement et ses mailles se referment.", "eq": ["K_d' = K_d·KC((1 − φ_d)/cos γ) / KC(1 − φ_d)", "φ_d' = 1 − (1 − φ_d)/cos γ"], "v": [["K_d", "perméabilité de la grille", "m²"], ["φ_d", "porosité de la grille", "–"], ["KC(s)", "(1 − s)³/s², s : fraction de brins", "–"]], "l": "Grille non compressible ; données publiées rares sur une grille déformée."}, {"t": "Tissu d’arrachage", "m": "Polyamide 6.6 tissé de 85 g/m², posé sur le renfort et comprimé avec lui (même contrainte effective, même loi de compaction et de Kozeny). Il ajoute sa transmissivité à celle du renfort dans le plan, en parallèle, et sa résistance à travers l’épaisseur, en série entre la grille drainante et le renfort. Sans aucun pli, il devient la seule couche poreuse : la résine s’écoule alors dans l’arrachage seul (sous la grille drainante ou l’âme, s’il y en a).", "eq": ["K_pe = K₀,pe · KC(V_f,pe) / KC(0,5),  K₀,pe = 4·10⁻¹¹ m²", "K_z,pe = 0,02 · K_pe,  h_pe = m_pe / (ρ_pe · V_f,pe)", "T_plan = K_renfort·h_p + K_pe·h_pe", "1/g_z = 1/g_grille + h_pe/(K_z,pe·A/μ) + 1/g_renfort"], "v": [["K₀,pe", "perméabilité de référence de l’arrachage (V_f = 0,50)", "m²"], ["V_f,pe", "taux de fibres de l’arrachage comprimé (≈ 0,45–0,50 sous vide)", "–"], ["h_pe", "épaisseur comprimée (≈ 0,15 mm)", "m"], ["m_pe, ρ_pe", "masse surfacique (85 g/m²) et masse volumique du polyamide (1 140 kg/m³)", "kg/m², kg/m³"]], "l": "Valeurs d’ordre de grandeur, non mesurées ; le volume de résine retenu dans l’arrachage (retiré au pelage) n’est pas compté dans la pièce."}]], ["Compaction du renfort", "⇊", "#c98a1b", [{"t": "Contrainte effective de Terzaghi", "m": "La pression de la résine soulage le renfort : il se détend quand elle monte et se recomprime quand elle baisse.", "eq": ["σ = (P_atm − P)·c_b", "Vf = Vf₁₀₀·(σ / 100 kPa)^B, borné entre Vf_min et Vf_max ; mouillé : × 1,05", "h_p = n·m_s / (ρ_f·Vf)"], "v": [["σ", "contrainte sur les fibres", "Pa"], ["P_atm", "pression atmosphérique", "Pa"], ["c_b", "facteur de pontage local (pyramide)", "–"], ["n", "nombre de plis", "–"], ["m_s", "masse surfacique d’un pli", "kg/m²"], ["ρ_f", "masse volumique des fibres", "kg/m³"], ["B", "exposant de compaction (0,075 à 0,11)", "–"]], "l": "Courbes de compaction génériques, exposants dans la plage du benchmark de Yong et al. (2021) ; pas de relaxation dans le temps."}, {"t": "Hystérésis et stockage", "m": "La décharge est plus raide que le chargement. La variation du volume des pores avec la pression est un terme de stockage dans l’équation de pression (consolidation entrée fermée).", "eq": ["Vf = Vf(σ_max)·(σ/σ_max)^(B·η)", "C = A·√g·h_p·Vf·B / (Vf·σ)"], "v": [["σ_max", "contrainte maximale atteinte", "Pa"], ["B", "exposant de compaction", "–"], ["η", "facteur d’hystérésis", "–"], ["C", "capacité de stockage", "m³/Pa"]], "l": "Une seule branche de décharge ; figeage au gel."}]], ["Air et vides", "◌", "#4a97b8", [{"t": "Air relié à l’évent", "m": "L’air relié à l’évent est à la pression du vide. La spirale d’évent se noie de proche en proche à partir des points où la résine l’atteint.", "eq": ["P_air = P_v"], "v": [["P_v", "pression sous la bâche (vide)", "Pa"]], "l": "Pas d’écoulement de l’air dans le renfort sec."}, {"t": "Poches emprisonnées", "m": "Une zone sèche isolée conserve sa masse d’air : elle se comprime tant que la résine est plus haute, puis se détend et repousse la résine quand la pression de résine baisse. Les petites poches au contact de l’évent noyé sont purgées. Quand deux fronts se rejoignent (ligne de recollement), une poche de moins de 30 cm³ dont l’air occupe moins de 35 % des pores se referme dès que sa pression a rejoint celle de la résine qui l’entoure : tout son air reste sur place, réparti selon le déficit de saturation local (1 − S) et lissé sur deux mailles, sous forme de vides immobiles. Le jumeau suit leur masse d’air : leur volume suit la pression de la résine (ils regonflent quand elle baisse après la fermeture de l’entrée) et ils se dissolvent lentement. Au-delà, elle reste une zone sèche.", "eq": ["P_air·V_air = cte,  équilibre P_air = P_résine", "masse d’air à l’isolement : (P_vide + 15 kPa)·V_air (air poussé par le front)", "purge si V_air < 1,5 cm³ au contact de l’évent", "recollement si V_air < 30 cm³, V_air < 0,35·V_pores et P_air ≥ 0,9·P_résine : masse d’air par maille m = (1 − f)·V_pores·P_poche (plafond 35 %, excédent réparti sur la poche), lissée sur ± 2 mailles (poids 3-2-1), Vp,rec = m/(V_pores·P), dissolution de m en τ = 4 h"], "v": [["P_air", "pression de la poche", "Pa"], ["V_air", "volume d’air de la poche", "m³"], ["V_pores", "volume des pores de la poche", "m³"], ["Vp,rec", "porosité de recollement", "–"]], "l": "Ni pression capillaire, ni pression de Laplace ; dissolution des vides de recollement d’ordre de grandeur (τ calé). Ordre de grandeur mesuré : 2 à 2,5 % de vides en moyenne aux zones de convergence des fronts, jusqu’à 5 à 13 % (Pearce et al. 1998)."}, {"t": "Vides de front", "m": "Le taux de porosité Vp dépend du nombre capillaire. Front lent (Ca < Ca*) : la capillarité fait avancer la résine plus vite dans les mèches qu’entre elles et enferme l’air entre les mèches (macro-vides). Front rapide (Ca > Ca*) : l’écoulement visqueux entre les mèches devance leur imprégnation et enferme l’air dans les mèches (micro-vides). S’y ajoutent l’air dissous non dégazé et l’air d’une fuite.", "eq": ["Vp = Vp,macro(Ca) + Vp,micro(Ca) + Vp,dégazage + Vp,fuite", "Vp,macro = 0,02·x² si x < 0,  Vp,micro = 0,2 % + 0,006·x² si x > 0,  x = log₁₀(Ca/Ca*)", "optimum vers Ca* ≈ 6·10⁻³"], "v": [["Vp", "taux de porosité", "%"], ["Ca", "nombre capillaire", "–"]], "l": "Loi empirique (Patel et Lee 1995 ; Leclerc et Ruiz 2008) ; amplitudes d’ordre de grandeur. Les bulles sont ensuite transportées par la résine (voir Phénomènes avancés › Migration des bulles)."}]], ["Résine et réaction", "⚗", "#8a5bd1", [{"t": "Dosage du mélange", "m": "Les masses de A et de B pesées à l’étape Dosage fixent la masse du pot (exotherme, vie en pot, quantité disponible) et l’écart au rapport du fabricant. En polyaddition (époxy-amine), le réactif en défaut limite la conversion ; en polymérisation radicalaire, le catalyseur règle surtout la vitesse.", "eq": ["x = (m_B / m_A) / r_fab", "époxy : α_max = 1 − 1,5·|1 − x|,  Aᵢ ← Aᵢ·x^0,8", "radicalaire : Aᵢ ← Aᵢ·x^0,7,  α_max = 0,35 + 1,625·x si x < 0,4"], "v": [["m_A, m_B", "masses pesées de résine et de durcisseur (ou catalyseur)", "g"], ["r_fab", "rapport massique B / A du fabricant", "–"], ["x", "dose de B rapportée à celle du fabricant", "–"], ["α_max", "conversion maximale atteignable", "–"], ["Aᵢ", "facteurs pré-exponentiels de la cinétique", "1/s"]], "l": "Lois d’ordre de grandeur ; mélange supposé homogène, sans effet du dosage sur la viscosité initiale."}, {"t": "Viscosité (Castro–Macosko)", "m": "La viscosité baisse quand la température monte et diverge au gel.", "eq": ["μ = μ∞·exp(E_μ / RT)·(α_g / (α_g − α))^(a + b·α)"], "v": [["μ∞", "facteur pré-exponentiel", "Pa·s"], ["E_μ", "énergie d’activation de la viscosité", "J/mol"], ["R", "constante des gaz parfaits", "J/(mol·K)"], ["T", "température", "K"], ["α", "degré de conversion", "–"], ["α_g", "conversion au gel", "–"], ["a, b", "exposants", "–"]], "l": "Paramètres d’ordre de grandeur, non issus d’une fiche technique."}, {"t": "Cinétique (Kamal–Sourour) et vitrification (DiBenedetto)", "m": "Réaction autocatalytique ; la Tg croît avec la conversion et la réaction s’arrête quand elle approche la température de cuisson.", "eq": ["dα/dt = (k₁ + k₂·α^m)·(1 − α)^n·f_d", "f_d = 1 / (1 + exp(80·(α − α_c))),  α_c : conversion où Tg atteint T + 6 °C", "kᵢ = Aᵢ·exp(−Eᵢ / RT)", "(Tg − Tg0)/(Tg∞ − Tg0) = λα / (1 − (1 − λ)α)"], "v": [["Aᵢ", "facteurs pré-exponentiels", "1/s"], ["Eᵢ", "énergies d’activation", "J/mol"], ["m, n", "ordres de réaction", "–"], ["f_d", "facteur de diffusion (vitrification)", "–"], ["Tg0, Tg∞", "Tg initiale et finale", "°C"], ["λ", "paramètre de DiBenedetto", "–"]], "l": "Ajustement global, calé sur le temps de gel de chaque résine ; gel du polyester sous 5 % de conversion (Van Assche et al. 2000)."}]], ["Thermique", "♨", "#d1543b", [{"t": "Équation de la chaleur", "m": "La pièce suit l’étuve avec le retard du moule bois ; la réaction dégage de la chaleur (exotherme), en particulier dans le pot de mélange.", "eq": ["ρ·c_p·∂T/∂t = ∇·(k·∇T) + ρ_r·(1 − Vf)·ΔH·dα/dt"], "v": [["ρ, c_p", "masse volumique, capacité thermique", "kg/m³, J/(kg·K)"], ["k", "conductivité thermique", "W/(m·K)"], ["ρ_r", "masse volumique de la résine", "kg/m³"], ["ΔH", "enthalpie de réaction", "J/kg"], ["1 − Vf", "fraction volumique de résine", "–"]], "l": "Pas de conduction dans le plan de la pièce ; échanges convectifs à coefficients fixes."}]], ["Aléas et forme", "⚠", "#e07b2a", [{"t": "Canaux : plis de bâche et effet de bord", "m": "Sous un pli ou au bord de l’empilement, le film laisse un canal sans fibres en dièdre ; son entrefer décroît de l’ouverture au pied jusqu’à zéro (Poiseuille par lubrification). Le canal n’agit que dans son sens.", "eq": ["conductance K·A = ∫ g³/12 dy = h³·w/48", "pli : w = r·H, h = H ; bord : w = r, h = min(r, h_empilement)", "faces de maille : K·A·(|cos θ| + |sin θ|)"], "v": [["g", "entrefer local", "m"], ["H", "hauteur du pli", "m"], ["w", "ouverture au pied", "m"], ["r", "rapport ouverture / hauteur (pli) ou rayon de pontage (bord)", "– / m"], ["θ", "orientation du pli", "°"]], "l": "Section idéalisée ; pli rectiligne, qui ne se referme pas sous le vide."}, {"t": "Tirage des plis", "m": "Nombre selon une loi de Poisson ; chaque pli naît d’une source tirée au hasard (coins de la bâche, connecteurs, coins de la pyramide, quelconque), dans une direction dispersée autour de la direction naturelle.", "eq": ["N ~ Poisson(N̄),  ℓ ~ U(0,4 ; 1,6)·ℓ̄", "H ~ log-uniforme [0,46 ; 1,85]·H̄,  θ ~ N(θ_source, 20 à 30°)"], "v": [["N̄", "nombre moyen de plis", "–"], ["ℓ̄", "longueur moyenne", "m"], ["H̄", "hauteur moyenne", "m"]], "l": "Proportions des sources choisies, non mesurées."}, {"t": "Pyramide tronquée", "m": "Épaisseur constante ; drapé du tissu par filet articulé (Mack et Taylor : mèches inextensibles, cisaillement aux croisements) ; pontage de la bâche aux arêtes (compaction réduite au pied, augmentée au sommet).", "eq": ["|P(i, j) − P(i−1, j)| = |P(i, j) − P(i, j−1)| = s", "cos γ = √(1 − (e₁·e₂)²),  γ_arête = 90° − arccos(sin²θ_f)"], "v": [["s", "pas du filet", "m"], ["θ_f", "inclinaison des faces", "°"]], "l": "Drapé cinématique (ni frottement, ni flexion, ni glissement entre plis) ; pas de canal d’angle."}, {"t": "Fuite et insert", "m": "Fuite : entrée d’air localisée, pression sous la bâche relevée, vides injectés. Insert : zone de perméabilité très faible, sans grille drainante.", "eq": [], "v": [], "l": "Débit de fuite et forme d’insert fixes."}]], ["Phénomènes avancés", "◍", "#5b7fa6", [{"t": "Zone partiellement saturée (double échelle)", "m": "Chaque maille du renfort porte, en plus du remplissage f de l’espace entre les mèches, une saturation des mèches sₘ. Derrière le front, la résine pénètre dans les mèches sous l’effet de sa pression et de la pression capillaire, contre l’air resté dans la mèche, comprimé selon la loi de Boyle ; cet air se dissout aussi lentement. La saturation se fige au gel : l’air resté dans les mèches devient des micro-vides (la loi au nombre capillaire donne le minimum).", "eq": ["dsₘ/dt = Kₘ·(P + P_c − P_air)/(μ·φₘ·rₘ²)·(1 − sₘ) + k_d·(1 − sₘ)", "k_d = min(1, (P + P_c − P_vide)/(2·P_c))/τ_d  (dissolution : gaz de la mèche à P + P_c, résine dégazée à P_vide)", "S = χ·V_p·dsₘ/dt  (puits dans ∇·(K/μ ∇P) = S)", "P_air = P_vide/(1 − sₘ),  P_c ≈ 20 kPa,  τ_d = 600 s", "Vp,mèches = χ·(1 − Vf)·(1 − sₘ) au gel", "χ = φₘ·Vf / ((1 − φₘ)·(1 − Vf)),  Vf du renfort sec sous vide, borné à [0,15 ; 0,6]"], "v": [["Kₘ", "perméabilité intra-mèche (0,8 à 5·10⁻¹⁴ m²)", "m²"], ["rₘ", "demi-épaisseur de mèche (0,06 à 0,15 mm)", "m"], ["φₘ", "porosité de la mèche (0,25)", "–"], ["χ", "part des pores située dans les mèches", "–"]], "l": "La résine absorbée par les mèches est retirée du réseau entre les mèches (puits) : derrière le front, la pression n’est plus linéaire et le front est ralenti. Le volume pris par les mèches à chaque pas est exactement celui que le puits retire du réseau (bilan de masse conservé), la succion capillaire ne peut pas tirer la pression du liquide sous celle du gaz au front, et l’absorption pendant un pas est bornée par la saturation (facteur (1 − e^(−z))/z). Paramètres de mèche d’ordre de grandeur : P_c d’après Senoguz et al. (2001) ; χ déduite de φₘ et du taux de fibres (≈ 0,41 pour les carbones, 0,29 à 0,33 pour les verres, 0,22 à 0,24 pour les lins) et fixe pendant l’infusion ; Kₘ et τ_d calés."}, {"t": "Migration des bulles", "m": "Les bulles mobiles (toutes sauf les micro-vides des mèches) sont transportées de maille en maille avec la résine, à une fraction β de sa vitesse, d’autant plus que le nombre capillaire local est élevé ; leur volume suit la pression (Boyle), elles se dissolvent lentement quand la pression dépasse le vide, et celles qui atteignent l’évent quittent la pièce. Transport et dissolution s’arrêtent au gel.", "eq": ["dV_bulles = β·|q|·Δt·v_mob/φ,  β = 0,3·min(1, Ca/3·10⁻³)", "v·P = cte (Boyle),  v ← v·exp(−Δt/τ_d·(P − P_vide)/1 bar),  τ_d = 900 s"], "v": [["q", "débit de résine sur l’arête", "m³/s"], ["v_mob", "porosité mobile de la maille amont", "–"], ["β", "vitesse relative des bulles", "–"]], "l": "Pas de coalescence ni de taille de bulle : seul le volume par maille est suivi ; β et τ_d sont des paramètres d’étalonnage."}, {"t": "Ébullition sous vide", "m": "Là où la pression de la résine passe sous la pression de vapeur d’un de ses constituants volatils (styrène des polyesters et vinylesters, méthacrylate de méthyle de la résine acrylique), des bulles de vapeur se forment ; elles se recondensent quand la pression remonte. L’eau des fibres humides (paramètre Humidité des fibres, à moitié désorbée sous vide) bout au passage de la résine si la pression y est sous sa pression de vapeur. Les époxys ne contiennent pas de volatil notable.", "eq": ["p_v(T) = x·p₂₀·exp[L/R·(1/293 − 1/T)]", "dv/dt = 0,004·(1 − P/p_v) si P < p_v ;  recondensation en 60 s sinon", "styrène p₂₀ = 0,0065 bar,  MMA 0,039 bar,  eau 0,023 bar"], "v": [["x", "activité du volatil dans le mélange", "–"], ["L", "chaleur de vaporisation", "J/mol"]], "l": "Quantité de volatil disponible et cinétique d’évaporation estimées ; le styrène perdu n’affecte pas la réticulation."}, {"t": "Défauts d’exotherme", "m": "Trois critères lus sur les champs de température et de conversion. Brûlure : dose thermique au-dessus de la tenue de la résine. Fissuration : contrainte de retrait au refroidissement (thermique depuis la température au gel, plus le retrait chimique après le gel) comparée à la résistance de la résine. Délaminage : écart de température au gel entre mailles voisines. Le bloc de résine du pot est jugé de la même façon.", "eq": ["D = ∫ exp((T − T_dég)/8 K)·dt / 600 s,  brûlure si D ≥ 1", "σ = E·[Δα·(T_gel − T_amb) + 0,3·ε_ch·(1 − α_gel)],  fissure si σ > σ_r", "délaminage si |T_gel,i − T_gel,j| > 30 °C"], "v": [["T_dég", "tenue thermique (150 à 280 °C selon la résine)", "°C"], ["E, Δα", "module de la résine (3,2 GPa), écart de dilatation (55·10⁻⁶ K⁻¹)", "–"], ["ε_ch", "retrait chimique linéaire (retrait volumique / 3)", "–"], ["σ_r", "résistance en traction de la résine", "MPa"]], "l": "Une seule température par colonne (pas de gradient dans l’épaisseur hors sandwich) ; seuils d’ordre de grandeur ; défauts signalés et localisés, pas propagés."}, {"t": "Démoulage : arrachement et cloques", "m": "Par maille, l’adhérence pièce–moule G_moule est comparée à la résistance interne de la pièce G_pièce. Là où G_moule l’emporte, le premier pli reste collé au moule (arrachement) ; une poche d’air ou une forte porosité sous la surface s’ouvre en cloque.", "eq": ["G_moule = 10 J/m² (démoulant lustré), 40 à 160 (voile non lustré), 600 (sans démoulant)", "G_pièce = 450·min(1, (α − 0,5)/0,35)·(1 − 6·Vp) J/m²", "arrachement si G_moule > G_pièce ;  cloque si Vp > 4 % et G_moule > 0,15·G_pièce"], "v": [["α", "conversion locale au démoulage", "–"], ["Vp", "porosité locale", "–"]], "l": "Énergies d’ordre de grandeur, sans propagation de fissure ni effort de démoulage."}, {"t": "Sandwich : rainures, perforations et peaux", "m": "Âme PVC à finition d’infusion « rainurée et perforée » : rainures 2 × 2 mm et perforations Ø 2 mm au pas de 20 mm (fiches de finition des fabricants), rainures sur la face basse par défaut. Les rainures sont des canaux de Poiseuille dont la profondeur ouverte est réduite par le tissu qui y pénètre sous le vide ; les perforations relient les deux faces (Poiseuille dans un tube). Une peau qui ne touche l’âme qu’aux débouchés des perforations s’imprègne, pour chaque trou, d’abord à travers son épaisseur au débouché, puis radialement dans son plan : les taches de résine dessinées ont le volume que la résolution en pression a fait entrer dans la maille.", "eq": ["K_rainure = (w·d)² / [12·(w² + d²)],  d = 2 mm − 1 mm (pénétration du tissu)", "g_perf = π·r₀⁴ / (8·μ·H) par trou", "1/g_peau = 1/[K_z·π(r₀ + h)²/(μ·z)] + 1/[2π·K·h/(μ·ln(r/r₀))],  r = pas·√(f/π)"], "v": [["w, d", "largeur et profondeur ouverte d’une rainure", "m"], ["r₀, H", "rayon des perforations, épaisseur de l’âme", "m"], ["h, z", "épaisseur de la peau, hauteur imprégnée", "m"], ["r", "rayon de la tache autour du trou", "m"]], "l": "La littérature (simulations PAM-RTM ou Fluent validées par des essais) confirme le schéma « rainures d’abord, puis imprégnation du tissu », mais publie peu de mesures du retard entre les peaux ; la pénétration du tissu dans les rainures est une valeur d’ordre de grandeur, non mesurée sur l’âme."}]], ["Pièce finale et jumeau", "◈", "#3b9a5b", [{"t": "Voilement (théorie classique des stratifiés)", "m": "Les déformations thermiques figées depuis la température de gel, dans un empilement non symétrique, produisent une courbure.", "eq": ["[N; M] = [A B; B D]·[ε⁰; κ] − [N_T; M_T]"], "v": [["A, B, D", "matrices de rigidité du stratifié", "N/m, N, N·m"], ["ε⁰, κ", "déformations, courbures", "–, 1/m"], ["N_T, M_T", "efforts thermiques", "N/m, N"]], "l": "Calcul global, propriétés de pli d’ordre de grandeur."}, {"t": "Jumeau prédictif et capteurs", "m": "Le même modèle, sans les aléas, calculé à l’avance ; l’écart entre capteurs mesurés et prédits signale un défaut. Les capteurs lisent la maille au point de mesure.", "eq": [], "v": [], "l": "Capteurs parfaits, sans bruit ni dérive ; la pyramide est connue du jumeau, les aléas non."}]], ["Limites et calages du modèle", "⚠", "#8a6d3b", [{"t": "Bilan de masse de la résine", "m": "La résine entrée par la ligne d’injection se retrouve dans la pièce, la grille drainante et le piège : le jumeau vérifie ce bilan à chaque pas. Les mèches ne s’imprègnent qu’à l’arrière du front, et leur succion capillaire ne descend pas sous la pression du gaz au front. Quand de l’air entre par la ligne d’injection (pot vidé, tuyau sorti), la résine envoyée au piège est bornée par la résine réellement présente.", "eq": ["m_entrée = m_pièce + m_grille + m_piège + m_tuyaux"], "v": [], "l": "Écart résiduel de 1 % sur la plaque par défaut. Sur une grande plaque sans grille drainante, la compaction (décompaction de la colonne d’entrée, stockage linéarisé avec un pas de retard) crée encore 7 à 13 % de résine en trop : le temps de remplissage y est un peu optimiste."}, {"t": "Estimation analytique du remplissage", "m": "Sert à l’alerte de vie en pot et au calcul de prédiction. Écoulement linéaire pour l’injection en ligne ou latérale, radial pour l’injection centrale, jusqu’au bord le plus lointain ; 45 s d’amorçage des tuyaux ajoutées.", "eq": ["t_lin = φ·μ·L² / (2·K·ΔP)", "t_rad = φ·μ / (4·K·ΔP) · [R²·(2·ln(R/r₀) − 1) + r₀²]"], "v": [["R", "distance de l’entrée au bord le plus lointain", "m"], ["r₀", "rayon équivalent de l’entrée", "m"]], "l": "Écart à la simulation complète de 0,9 à 1,4 selon les cas ; la prédiction affichée pendant l’infusion est bornée par la vie en pot, plus par cette estimation."}, {"t": "Tuilage et voilement", "m": "Courbures calculées par la théorie classique des stratifiés (linéaire) à partir de la température libre de contrainte.", "eq": [], "v": [], "l": "Pour [0ₙ/90ₙ], la théorie linéaire prédit une selle (kx = −ky) ; une plaque de 0,8 m et 2,4 mm est très au-delà du seuil de bifurcation (Hyer, 1981) et prend en réalité une forme cylindrique. Retrait chimique non compté ; température libre de contrainte prise à la plus haute température moyenne après le gel, post-cuisson comprise."}, {"t": "Thermique à une température par colonne", "m": "Chaque maille porte une seule température dans l’épaisseur, couplée au moule et à l’étuve.", "eq": [], "v": [], "l": "Sous-estime de 3 à 6 °C le pic d’exotherme à cœur au-delà d’environ 10 mm d’épaisseur ; pas de conduction latérale entre mailles."}, {"t": "Contrainte de retrait et délaminage", "m": "Contrainte estimée par σ = E·α_th·ΔT depuis la température au gel, comparée à la résistance de la résine.", "eq": ["σ = E·α_th·ΔT"], "v": [], "l": "E = 3,2 GPa pour toutes les résines, sans coefficient de Poisson ni dépendance au degré de cuisson ; la résine est encore caoutchoutique tant que T > Tg, le critère est donc conservateur. Critère de délaminage (30 °C d’écart au gel entre mailles voisines) sans source."}, {"t": "Stœchiométrie", "m": "Un écart au rapport de mélange baisse la conversion maximale de façon symétrique.", "eq": ["α_max = 1 − 1,5·|1 − x|"], "v": [], "l": "En théorie, un défaut d’amine limite α à x, alors qu’un excès laisse α atteindre 1 mais baisse la Tg."}, {"t": "Masses volumiques", "m": "Le moteur prend la masse volumique de la résine durcie (1 150 kg/m³ pour l’époxy).", "eq": [], "v": [], "l": "Le mélange liquide de la fiche technique vaut ≈ 1 110 kg/m³ (A 1,16 ; B 0,97 ; 100 : 30) : les masses à peser sont surestimées d’environ 3,5 %."}, {"t": "Calages sans source", "m": "Quelques paramètres sont ajustés pour un comportement plausible, sans mesure publiée.", "eq": [], "v": [], "l": "Frein de l’évent (× 0,06 sur la conductance), vitesse de scellement de la spirale (1 cm/s), facteur 1,2 de l’estimation avec grille, coefficients de transport des bulles, dissolution de l’air des mèches (1/600 s⁻¹), adhérence au moule, fuite, air aspiré, seuils de dégradation. La cinétique de l’Elium est calée sur la fiche Arkema (prise à 25 °C) plutôt que sur Palmieri et al. (2021), qui donnent E₁ = 43 et E₂ = 15 kJ/mol."}]]];
-function renderModels() {
-const host = $('#pane-mod'); if (!host || host.dataset.done) return; host.dataset.done = 1;
+function fichesHtml() {
+const L = layers(), hl = app.stage ? app.stage.hlId : null;
+const MATG = [['Moule et préparation', 'moule', ['mold', 'release']], ['Renfort', 'renfort', ['plies']], ['Résine et dosage', 'resine', ['resin', 'pot']],
+['Consommables d’infusion', 'conso', ['peel', 'perf', 'dm', 'bag', 'tape']], ['Alimentation et évent', 'flux', ['spiral', 'plug', 'brake', 'hose']],
+['Système de vide', 'vide', ['equip']], ['Instrumentation', 'jumeau', ['sensors', 'tc']]];
+const known = MATG.reduce((a, g) => a.concat(g[2]), []), rest = L.filter(l => known.indexOf(l.id) < 0).map(l => l.id);
+if (rest.length) MATG.push(['Autres', 'num', rest]);
+MATG.sort((a, b) => thRank(a[1]) - thRank(b[1]));
+let h = '<p class="note">Chaque matériau et consommable du montage : sa constitution, son rôle et ses ordres de grandeur. « Voir dans la vue 3D » ferme cette fenêtre et fait clignoter l’élément.</p>';
+MATG.forEach(([g, tk, ids]) => { const ic = THEMES[tk][0], col = THEMES[tk][1];
+const ls = ids.map(id => L.find(l => l.id === id)).filter(Boolean); if (!ls.length) return;
+h += '<details class="grp mgrp" data-g="' + g + '" style="--mc:' + col + '"><summary><span class="mic">' + ic + '</span><span class="mt">' + g + '</span></summary><div class="in">';
+ls.forEach(l => {
+const gone = app.phase > (l.to == null ? 99 : l.to), absent = app.phase < l.ph || gone || l.off;
+h += '<div class="mat' + (absent ? ' off' : '') + (hl === l.id ? ' on' : '') + '" data-f="' + l.id + '"><span class="sw" style="background:' + l.sw + '"></span><span><b>' + l.nm + '</b><br><span class="mm">' + l.mat + (gone ? ' · retiré à l’étape ' + (l.to + 2) : absent && !l.off ? ' · posé à l’étape ' + (l.ph + 1) : '') + '</span></span><span class="ro">' + l.role + '</span>' + (l.tags.length ? '<span class="tg">' + l.tags.map(t => '<span>' + t + '</span>').join('') + '</span>' : '') + '<span class="mact"><button type="button" class="btn sm" data-l="' + l.id + '"' + (absent ? ' disabled title="Pas dans la vue à cette étape"' : '') + '>Voir dans la vue 3D</button></span></div>';
+});
+h += '</div></details>';
+});
+return h;
+}
+function modelsHtml() {
 let h = '<p class="note">Modèles physiques et numériques du jumeau, leurs variables, leurs hypothèses et leurs limites. Ordres de grandeur pédagogiques : le jumeau n’est pas calé sur un essai.</p>';
 const MTH = {"Géométrie et schéma numérique": "num", "Écoulement (Darcy)": "flux", "Perméabilité": "renfort", "Compaction du renfort": "conso", "Air et vides": "vide", "Résine et réaction": "resine", "Thermique": "therm", "Aléas et forme": "alea", "Pièce finale et jumeau": "jumeau", "Limites et calages du modèle": "num"};
 MODELS.slice().sort((a, b) => thRank(MTH[a[0]]) - thRank(MTH[b[0]])).forEach(([g, ic0, col0, items]) => { const t = THEMES[MTH[g]] || [ic0, col0], ic = t[0], col = t[1];
-h += '<details class="grp mgrp" style="--mc:' + col + '"><summary><span class="mic">' + ic + '</span><span class="mt">' + g + '</span></summary><div class="in">';
+h += '<details class="grp mgrp" data-g="' + g + '" style="--mc:' + col + '"><summary><span class="mic">' + ic + '</span><span class="mt">' + g + '</span></summary><div class="in">';
 items.forEach(e => {
 h += '<div class="mdl"><b>' + e.t + '</b><p>' + e.m + '</p>';
 if (e.eq.length) h += '<div class="meq">' + e.eq.map(x => '<div>' + x + '</div>').join('') + '</div>';
@@ -7128,43 +7302,170 @@ h += '<p class="lim"><span>Limites</span> ' + e.l + '</p></div>';
 });
 h += '</div></details>';
 });
-host.innerHTML = h;
+return h;
 }
-function buildParamPane() {
-const host = $('#pane-par');
-let h = '<p class="note">Modifiez un paramètre : le jumeau est recalculé aussitôt. Les <b>aléas</b> perturbent la pièce sans que le jumeau prédictif le sache, comme dans l’atelier.</p>';
-h += '<div class="chal"><b>Mode défi</b><br>' + (app.challenge ? 'Un défaut caché est actif. Identifiez-le à l’étape Démoulage.' : 'Le simulateur introduit un défaut caché ; à vous de le diagnostiquer à partir des mesures.') + '<div class="actions" style="margin-top:6px"><button class="btn primary" type="button" id="chGo">' + (app.challenge ? 'Nouveau défi' : 'Lancer un défi') + '</button>' + (app.challenge ? '<button class="btn" type="button" id="chStop">Arrêter le défi</button>' : '') + '</div></div>';
-SCHEMA.slice().sort((a, b) => thRank(a.th) - thRank(b.th)).forEach((g, gi) => {
-h += '<details class="grp mgrp" style="--mc:' + THEMES[g.th][1] + '"' + (g.open ? ' open' : '') + '><summary><span class="mic">' + THEMES[g.th][0] + '</span><span class="mt">' + g.g + '</span></summary><div class="in">';
-g.f.forEach(f => {
-const id = 'p_' + f.k.replace('.', '_');
-if (f.t === 'range') h += '<div class="fld"' + (f.dep ? ' data-dep="' + f.dep + '"' : '') + '><label for="' + id + '">' + f.lab + '<output id="' + id + '_o"></output></label><input type="range" id="' + id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '"></div>';
-else if (f.t === 'select') h += '<div class="fld"' + (f.dep ? ' data-dep="' + f.dep + '"' : '') + '><label for="' + id + '">' + f.lab + '</label><select id="' + id + '">' + f.opts().map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>' + (f.note ? '<small class="fnote" id="' + id + '_n">' + f.note() + '</small>' : '') + '</div>';
-else h += '<label class="chk"><input type="checkbox" id="' + id + '"><span>' + f.lab + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span></label>';
-});
-h += '</div></details>';
-});
-host.innerHTML = h;
-const applyDeps = () => $$('[data-dep]', host).forEach(el => { el.hidden = !params[el.dataset.dep]; });
-applyDeps();
-$('#chGo', host).addEventListener('click', startChallenge);
-const cs = $('#chStop', host); if (cs) cs.addEventListener('click', stopChallenge);
-SCHEMA.forEach(g => g.f.forEach(f => {
-const el = $('#p_' + f.k.replace('.', '_')); const o = $('#p_' + f.k.replace('.', '_') + '_o');
-const sync = () => { const v = getK(f.k); if (f.t === 'check') el.checked = !!v; else el.value = v; if (o) o.textContent = f.fmt(+v); };
-sync();
-el.addEventListener('input', () => {
-let v = f.t === 'check' ? el.checked : (f.t === 'range' || f.num) ? +el.value : el.value;
-setK(f.k, v); if (o) o.textContent = f.fmt(+v);
+/* fenêtre Documentation : fiches matériaux et modèles, hors du panneau (la vue 3D n'est pas nécessaire pour les lire) */
+const normTxt = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function openDoc(tab, focus) {
+app.docTab = tab || app.docTab || 'fiches';
+const ov = $('#docOv'); if (ov.hidden) app.docPrevF = document.activeElement;
+ov.hidden = false; renderDoc(focus);
+if (!focus && !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) setTimeout(() => { const q = $('#docQ'); if (q) q.focus(); }, 30);
+}
+function closeDoc() { const ov = $('#docOv'); if (ov.hidden) return; ov.hidden = true; const f = app.docPrevF; if (f && f.focus) f.focus({ preventScroll: true }); }
+function renderDoc(focus) {
+const main = $('#docMain'), nav = $('#docNav'), t = app.docTab || 'fiches'; if (!main) return;
+const st = main.scrollTop, opened = focus ? [] : $$('details[data-g]', main).filter(d => d.open).map(d => d.dataset.g);
+$$('#docTabs button').forEach(b => { const on = b.dataset.d === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+main.innerHTML = t === 'models' ? modelsHtml() : fichesHtml();
+if (main.dataset.t === t) { $$('details[data-g]', main).forEach(d => { if (opened.indexOf(d.dataset.g) >= 0) d.open = true; }); main.scrollTop = st; } else main.scrollTop = 0;
+main.dataset.t = t;
+const D = $$('details[data-g]', main);
+nav.innerHTML = D.map((d, i) => '<button type="button" data-i="' + i + '" style="--mc:' + d.style.getPropertyValue('--mc') + '"><span class="mic">' + d.querySelector('.mic').textContent + '</span><span>' + d.dataset.g + '</span></button>').join('');
+$$('button', nav).forEach(b => b.addEventListener('click', () => { const d = D[+b.dataset.i]; d.open = true; main.scrollTop = d.offsetTop - main.offsetTop - 4; }));
+$$('[data-l]', main).forEach(b => b.addEventListener('click', () => { const id = b.dataset.l; closeDoc(); if (app.stage) app.stage.setHighlight(id); renderMaterials(); }));
+docFilter();
+if (focus) { const el = focus.f ? main.querySelector('[data-f="' + focus.f + '"]') : main.querySelector('details[data-g="' + focus.g + '"]'); if (el) { const d = el.tagName === 'DETAILS' ? el : el.closest('details'); if (d) d.open = true; el.classList.add('flash'); requestAnimationFrame(() => { main.scrollTop = Math.max(0, (el.tagName === 'DETAILS' ? el : el).offsetTop - main.offsetTop - 8); }); } }
+}
+function docFilter() {
+const qi = $('#docQ'), q = normTxt(qi ? qi.value.trim() : ''), main = $('#docMain'), D = $$('details[data-g]', main);
+D.forEach(d => { const gm = !!q && normTxt(d.dataset.g).indexOf(q) >= 0; let any = false;
+$$('.mat, .mdl', d).forEach(e => { const ok = !q || gm || normTxt(e.textContent).indexOf(q) >= 0; e.hidden = !ok; any = any || ok; });
+d.hidden = !!q && !any; if (q && any) d.open = true; });
+const n = D.filter(d => !d.hidden).length, em = $('#docNone');
+if (!n && !em) main.insertAdjacentHTML('beforeend', '<p class="note" id="docNone">Aucun résultat pour cette recherche' + (app.docTab === 'models' ? ' dans les modèles : essayez les fiches matériaux.' : ' dans les fiches : essayez les modèles physiques.') + '</p>'); else if (n && em) em.remove();
+$$('#docNav button').forEach((b, i) => { b.hidden = !!(D[i] && D[i].hidden); });
+}
+const DOCM = { 1: ['Perméabilité', 'Compaction du renfort'], 3: ['Air et vides'], 4: ['Résine et réaction'], 5: ['Écoulement (Darcy)', 'Air et vides'], 6: ['Thermique', 'Résine et réaction'], 7: ['Pièce finale et jumeau'] };
+function docLinksHtml(n) {
+const L = layers().filter(l => l.ph === n && !l.off), m = DOCM[n] || [];
+if (!L.length && !m.length) return '';
+return '<div class="doclinks"><span class="dl-h">📖 En savoir plus</span>' + L.map(l => '<button type="button" data-docf="' + l.id + '">' + l.nm + '</button>').join('') + m.map(g => '<button type="button" data-docg="' + g + '">Modèle · ' + g + '</button>').join('') + '</div>';
+}
+/* fenêtres Configurer la pièce et Défis et aléas : posées sur le panneau, la vue 3D reste visible et vivante */
+function openWin(id) {
+['cfgWin', 'aleaWin'].forEach(w => { if (w !== id) $('#' + w).hidden = true; });
+const w = $('#' + id); w.hidden = false; const sd = $('.side'); sd.classList.add('winopen'); sd.scrollTop = 0;
+[['btnCfg', 'cfgWin'], ['btnAlea', 'aleaWin']].forEach(([b, x]) => { $('#' + b).setAttribute('aria-expanded', String(x === id)); $('#' + b).classList.toggle('on', x === id); });
+if (window.innerWidth <= 1100 && window.innerWidth > 760) window.scrollTo({ top: 0, behavior: 'smooth' });
+const x = w.querySelector('[data-close]'); if (x) x.focus({ preventScroll: true });
+}
+function closeWin() {
+const open = $$('.win').filter(w => !w.hidden); open.forEach(w => { w.hidden = true; });
+$('.side').classList.remove('winopen');
+['btnCfg', 'btnAlea'].forEach(b => { $('#' + b).setAttribute('aria-expanded', 'false'); $('#' + b).classList.remove('on'); });
+return open.length > 0;
+}
+function toggleWin(id) { if (!$('#' + id).hidden) closeWin(); else openWin(id); }
+const ADV = ['dmType', 'dmCov', 'brake', 'delayMin', 'degas', 'cure.ramp', 'cure.postTc', 'cure.postDwell'];
+const VIEW_DEF = { theme: 'auto', zex: 5, hq: true, arrows: true, particles: true, iso: 12 };
+const PRESETS = [
+['Plaque carbone (défaut)', {}, 'Plaque plane 80 × 40 cm, 12 plis de carbone unidirectionnel quasi-isotropes, époxy lente : la configuration de départ'],
+['Plaque verre épaisse', { fabric: 'glass_ud', plies: 16, L: 1.0, W: 0.5 }, 'Plaque 100 × 50 cm, 16 plis de verre unidirectionnel 600 g/m² : renfort épais, imprégnation dans l’épaisseur plus lente'],
+['Plaque lin', { fabric: 'flax_satin', plies: 8 }, 'Huit plis de lin satin : fibres végétales, plus sensibles à l’humidité (voir les aléas)'],
+['Pièce pyramide', { pyramid: true, fabric: 'carbon_twill' }, 'Pyramide tronquée au centre de la plaque, en carbone sergé qui se cisaille pour épouser la forme'],
+['Infusion séquentielle', { layout: 'seq', L: 1.6 }, 'Plaque longue de 160 cm alimentée par deux lignes : la seconde s’ouvre quand le front l’a dépassée'],
+['Sandwich', { sandwich: true, fabric: 'glass_plain', plies: 4 }, 'Deux peaux de 4 plis de verre taffetas autour d’une âme en mousse rainurée et perforée']
+];
+function defK(k) { const p = k.split('.'); if (p[0] === 'view') return VIEW_DEF[p[1]]; if (p[0] === 'prep') return undefined; return p.length === 2 ? (DEFAULTS[p[0]] || {})[p[1]] : DEFAULTS[k]; }
+function fldOf(k) { return SCHEMA.reduce((r, g) => r || g.f.find(x => x.k === k), null); }
+function sameV(f, v, d) { return f.t === 'check' ? !!v === !!d : f.t === 'range' ? Math.abs(+v - +d) < 1e-9 : String(v) === String(d); }
+function isModK(k) { const f = fldOf(k), d = defK(k); return !!f && d !== undefined && !sameV(f, getK(k), d); }
+const numIn = t => { const m = String(t).match(/-?\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(',', '.')) : NaN; };
+function fScale(f) { const n = numIn(f.fmt(f.max)); return isFinite(n) && n ? n / f.max : 1; }
+function fieldHtml(f) {
+const id = 'p_' + f.k.replace('.', '_'), at = ' data-fk="' + f.k + '"' + (f.dep ? ' data-dep="' + f.dep + '"' : '') + (ADV.indexOf(f.k) >= 0 ? ' data-adv' : '');
+const rz = '<button type="button" class="rz" data-rz="' + f.k + '" title="Revenir à la valeur par défaut" aria-label="Revenir à la valeur par défaut : ' + f.lab + '">↺</button>';
+if (f.t === 'range') return '<div class="fld"' + at + '><div class="fh"><label for="' + id + '">' + f.lab + '</label><input type="text" class="vin" id="' + id + '_o" inputmode="decimal" autocomplete="off" spellcheck="false" title="Cliquez pour saisir une valeur" aria-label="' + f.lab + ' : saisir une valeur">' + rz + '</div><input type="range" id="' + id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '"></div>';
+if (f.t === 'select') return '<div class="fld"' + at + '><div class="fh"><label for="' + id + '">' + f.lab + '</label>' + rz + '</div><select id="' + id + '">' + f.opts().map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>' + (f.note ? '<small class="fnote" id="' + id + '_n">' + f.note() + '</small>' : '') + '</div>';
+return '<div class="fck"' + at + '><label class="chk"><input type="checkbox" id="' + id + '"><span>' + f.lab + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span></label>' + rz + '</div>';
+}
+function applyDeps() { $$('#cfgBody [data-dep], #aleaBody [data-dep], #viewFields [data-dep]').forEach(el => { el.hidden = !params[el.dataset.dep]; }); }
+function fieldSet(f, v) {
+setK(f.k, v);
 if (f.k === 'pleatNet' && v) params.pleatSeed = 1 + Math.floor(Math.random() * 1e9);
 if (f.t === 'check') applyDeps();
-if (f.note) { const nn = $('#' + 'p_' + f.k.replace('.', '_') + '_n'); if (nn) nn.textContent = f.note(); }
+if (f.note) { const nn = $('#p_' + f.k.replace('.', '_') + '_n'); if (nn) nn.textContent = f.note(); }
 if (f.k === 'layup' && v === 'custom') { if (!(params.customAngles && params.customAngles.length)) params.customAngles = app.sim.angles.slice(); params.plies = params.customAngles.length; syncParamFields(['plies']); }
 if (f.k === 'plies' && params.layup === 'custom' && params.customAngles) { const x = params.customAngles; while (x.length < v) x.push(x[x.length - 1] || 0); x.length = v; }
 if (app.phase === 1 && (f.k === 'layup' || f.k === 'plies')) renderLayCtl($('#stepCtl'));
-if (f.k === 'view.theme') setThemeMode(v); else if (f.k.indexOf('view.') === 0) applyView(); else if (f.k.indexOf('prep.') === 0) {   } else scheduleRebuild();
-});
+if (f.k === 'view.theme') setThemeMode(v); else if (f.k.indexOf('view.') === 0) applyView(); else if (f.k.indexOf('prep.') === 0) { } else scheduleRebuild();
+updateModMarks();
+}
+function syncAllFields() {
+SCHEMA.forEach(g => g.f.forEach(f => { const id = 'p_' + f.k.replace('.', '_'), el = $('#' + id), o = $('#' + id + '_o'); if (!el) return; const v = getK(f.k);
+if (f.t === 'check') el.checked = !!v; else el.value = v; if (o && document.activeElement !== o) o.value = f.fmt(+v);
+if (f.note) { const nn = $('#' + id + '_n'); if (nn) nn.textContent = f.note(); } }));
+applyDeps(); updateModMarks();
+}
+function resetGroups(w) { SCHEMA.filter(g => g.w === w).forEach(g => g.f.forEach(f => { const d = defK(f.k); if (d !== undefined) setK(f.k, d); })); if (w === 'cfg') params.customAngles = null; }
+function afterBulk() { syncAllFields(); if (app.phase === 1) renderLayCtl($('#stepCtl')); scheduleRebuild(); }
+function presetMatch(o) { return SCHEMA.filter(g => g.w === 'cfg').every(g => g.f.every(f => sameV(f, getK(f.k), f.k in o ? o[f.k] : defK(f.k)))); }
+function applyPreset(i) { const o = PRESETS[i][1]; resetGroups('cfg'); Object.keys(o).forEach(k => setK(k, o[k])); afterBulk(); }
+function setCfgTab(i) {
+app.cfgTab = i;
+$$('#cfgBody .cfgtabs button').forEach(b => { const on = +b.dataset.g === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+$$('#cfgBody .cfgp').forEach(p => { p.hidden = +p.dataset.g !== i; });
+}
+function updateModMarks() {
+SCHEMA.forEach(g => g.f.forEach(f => { const w = document.querySelector('[data-fk="' + f.k + '"]'); if (w) w.classList.toggle('mod', isModK(f.k)); }));
+const cg = SCHEMA.filter(g => g.w === 'cfg');
+$$('#cfgBody .cfgtabs button').forEach((b, i) => { const n = cg[i].f.filter(f => isModK(f.k)).length, d = b.querySelector('.mdot'); if (d) d.hidden = !n; b.title = n ? n + ' réglage' + (n > 1 ? 's modifiés' : ' modifié') : ''; });
+const pi = PRESETS.findIndex(p => presetMatch(p[1])); $$('#cfgBody [data-pre]').forEach(b => { const on = +b.dataset.pre === pi; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+const na = aleaCount(), c = $('#aleaCnt'); if (c) { c.hidden = !na; c.textContent = na; }
+updateCfgSum();
+}
+function aleaCount() { const g = SCHEMA.find(x => x.w === 'alea'); return g.f.filter(f => !f.dep && (f.t === 'check' ? !!getK(f.k) : isModK(f.k))).length; }
+function updateCfgSum() {
+const b = $('#cfgSum'); if (!b) return;
+const fab = FABRICS[params.fabric], res = RESINS[params.resin], na = aleaCount();
+const t = [params.plies > 0 ? params.plies + ' pli' + (params.plies > 1 ? 's' : '') + (fab ? ' ' + fab.name.split(' · ')[0].toLowerCase() : '') : 'sans renfort', params.sandwich ? 'sandwich' : '', params.pyramid ? 'pyramide' : '', Math.round(params.L * 100) + ' × ' + Math.round(params.W * 100) + ' cm', res ? res.short.toLowerCase() : ''].filter(Boolean).join(' · ');
+const h = '<span class="cs-t">' + t.charAt(0).toUpperCase() + t.slice(1) + (na ? ' · <span class="cs-a">⚠ ' + na + ' aléa' + (na > 1 ? 's' : '') + '</span>' : '') + (app.challenge ? ' · <span class="cs-a">défi en cours</span>' : '') + '</span><span class="cs-e">Modifier</span>';
+if (b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
+}
+function buildParamPane() {
+const G = w => SCHEMA.filter(g => g.w === w), cg = G('cfg'), grp = g => g.f.map(fieldHtml).join('');
+if (app.cfgTab == null) app.cfgTab = 0;
+if (app.cfgAdv == null) { try { app.cfgAdv = localStorage.getItem('jiAdv') === '1'; } catch (e) { app.cfgAdv = false; } }
+const cfg = $('#cfgBody'), al = $('#aleaBody'), vf = $('#viewFields');
+const sc = cfg.scrollTop, sa = al.scrollTop;
+let h = '<p class="note">Chaque modification recalcule aussitôt le jumeau ; la vue 3D reste visible pour en suivre l’effet. Un point orange signale un réglage différent de celui de départ.</p>';
+h += '<div class="cfgsec"><h4>Partir d’un préréglage</h4><div class="ctabs presets">' + PRESETS.map((p, i) => '<button type="button" data-pre="' + i + '" title="' + p[2] + '">' + p[0] + '</button>').join('') + '</div></div>';
+h += '<div class="ctabs cfgtabs" role="tablist" aria-label="Rubriques de la configuration">' + cg.map((g, i) => '<button type="button" role="tab" data-g="' + i + '" style="--mc:' + THEMES[g.th][1] + '"><span class="mic" aria-hidden="true">' + THEMES[g.th][0] + '</span>' + g.s + '<i class="mdot" hidden></i></button>').join('') + '</div>';
+h += cg.map((g, i) => '<div class="cfgp grp mgrp" role="tabpanel" aria-label="' + g.g + '" data-g="' + i + '" style="--mc:' + THEMES[g.th][1] + '"><div class="in">' + grp(g) + '</div></div>').join('');
+h += '<div class="cfgfoot"><label class="chk"><input type="checkbox" id="cfgAdv"' + (app.cfgAdv ? ' checked' : '') + '><span>Afficher les réglages avancés<small>Type et couverture de la grille drainante, frein à résine, délai et dégazage, montée et post-cuisson. Un réglage avancé modifié reste toujours affiché.</small></span></label><button class="btn" type="button" id="cfgReset">↺ Tout réinitialiser</button></div>';
+cfg.innerHTML = h; cfg.classList.toggle('adv', !!app.cfgAdv);
+al.innerHTML = '<p class="note">Les <b>aléas</b> perturbent la pièce sans que le jumeau prédictif le sache, comme dans l’atelier. Le <b>mode défi</b> en tire un au hasard et le cache : à vous de le diagnostiquer à partir des mesures.</p>' +
+'<div class="chal"><b>Mode défi</b><br>' + (app.challenge ? 'Un défaut caché est actif. Identifiez-le à l’étape Démoulage.' : 'Le simulateur introduit un défaut caché ; à vous de le diagnostiquer à partir des mesures.') + '<div class="actions" style="margin-top:6px"><button class="btn primary" type="button" id="chGo">' + (app.challenge ? 'Nouveau défi' : 'Lancer un défi') + '</button>' + (app.challenge ? '<button class="btn" type="button" id="chStop">Arrêter le défi</button>' : '') + '</div></div>' +
+G('alea').map(g => '<h4 class="wh">Aléas réglés à la main</h4><div class="grp mgrp" style="--mc:' + THEMES[g.th][1] + '"><div class="in">' + grp(g) + '</div></div>').join('') + '<div class="actions"><button class="btn" type="button" id="aleaOff">Tout désactiver</button></div>';
+vf.innerHTML = G('view').map(grp).join('');
+cfg.scrollTop = sc; al.scrollTop = sa;
+$$('#cfgBody .cfgtabs button').forEach(b => b.addEventListener('click', () => setCfgTab(+b.dataset.g)));
+$('#cfgBody .cfgtabs').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); const n = cg.length, j = (app.cfgTab + (e.key === 'ArrowRight' ? 1 : -1) + n) % n; setCfgTab(j); $('#cfgBody .cfgtabs button[data-g="' + j + '"]').focus(); });
+$$('#cfgBody [data-pre]').forEach(b => b.addEventListener('click', () => applyPreset(+b.dataset.pre)));
+$('#cfgAdv').addEventListener('change', e => { app.cfgAdv = e.target.checked; cfg.classList.toggle('adv', app.cfgAdv); try { localStorage.setItem('jiAdv', app.cfgAdv ? '1' : '0'); } catch (x) { } });
+$('#cfgReset').addEventListener('click', () => askConfirm('Revenir aux réglages de départ de la pièce (dimensions, renfort, alimentation, procédé, résine, cuisson) ? Les aléas et l’affichage ne changent pas.', 'Tout réinitialiser', () => { resetGroups('cfg'); afterBulk(); }));
+$('#aleaOff').addEventListener('click', () => { resetGroups('alea'); afterBulk(); });
+$('#chGo').addEventListener('click', startChallenge);
+const cs = $('#chStop'); if (cs) cs.addEventListener('click', stopChallenge);
+SCHEMA.forEach(g => g.f.forEach(f => {
+const id = 'p_' + f.k.replace('.', '_'), el = $('#' + id), o = $('#' + id + '_o'); if (!el) return;
+const sync = () => { const v = getK(f.k); if (f.t === 'check') el.checked = !!v; else el.value = v; if (o && document.activeElement !== o) o.value = f.fmt(+v); };
+sync();
+el.addEventListener('input', () => { const v = f.t === 'check' ? el.checked : (f.t === 'range' || f.num) ? +el.value : el.value; fieldSet(f, v); if (o) o.value = f.fmt(+v); });
+if (o) { const sc = fScale(f);
+o.addEventListener('focus', () => { o.value = String(+(+getK(f.k) * sc).toFixed(4)).replace('.', ','); o.select(); });
+o.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); o.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); o.dataset.esc = '1'; o.blur(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const v = clamp(+getK(f.k) + (e.key === 'ArrowUp' ? 1 : -1) * f.step, f.min, f.max); el.value = v; fieldSet(f, +v.toFixed(10)); o.value = String(+(+getK(f.k) * sc).toFixed(4)).replace('.', ','); o.select(); } });
+o.addEventListener('blur', () => { if (o.dataset.esc) { delete o.dataset.esc; o.value = f.fmt(+getK(f.k)); return; }
+const n = numIn(o.value);
+if (isFinite(n)) { let v = clamp(n / sc, f.min, f.max); v = clamp(+(f.min + Math.round((v - f.min) / f.step) * f.step).toFixed(10), f.min, f.max);
+if (Math.abs(v - +getK(f.k)) > 1e-12) { el.value = v; fieldSet(f, v); }
+if (Math.abs(v * sc - n) > 1e-6 * Math.max(1, Math.abs(n))) addAlert('vin', 'info', 'Valeur ajustée', f.lab + ' : ' + String(n).replace('.', ',') + ' devient ' + f.fmt(v) + ' (plage ' + f.fmt(f.min) + ' à ' + f.fmt(f.max) + ', pas de ' + String(+(f.step * sc).toFixed(4)).replace('.', ',') + ').', 7000); }
+o.value = f.fmt(+getK(f.k)); });
+}
+const rz = $('[data-rz="' + f.k + '"]'); if (rz) rz.addEventListener('click', () => { const d = defK(f.k); if (d === undefined) return; if (f.t === 'check') el.checked = !!d; else el.value = d; fieldSet(f, f.t === 'range' ? +d : d); sync(); });
 }));
+applyDeps(); setCfgTab(app.cfgTab); updateModMarks();
 }
 let rebuildTimer = 0;
 function scheduleRebuild() { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(rebuild, 260); }
@@ -7585,16 +7886,22 @@ return { kind: k, out: out, x: x, d: d, tot: tot };
 function renderDoseCtl(host) {
 const R = doseRange(), res = RESINS[params.resin], td = TDS[res.id] || {}, dis = dose.done ? ' disabled' : '';
 dose.A = Math.min(dose.A, R.maxA); dose.B = Math.min(dose.B, R.maxB);
-const row = (k, lab, max, st) => '<div class="drow"><label for="dose' + k + '">' + lab + '</label><button type="button" class="dpm" data-k="' + k + '" data-d="-1" aria-label="Moins"' + dis + '>−</button><input type="range" id="dose' + k + '" min="0" max="' + max + '" step="' + st + '" value="' + dose[k] + '"' + dis + '><button type="button" class="dpm" data-k="' + k + '" data-d="1" aria-label="Plus"' + dis + '>+</button><span class="dnum"><input type="number" class="dval" id="dose' + k + 'o" min="0" max="' + max + '" step="' + st + '" inputmode="decimal" value="' + dose[k] + '" aria-label="Masse de ' + lab + ' (g)"' + dis + '><i>g</i></span></div>';
-host.innerHTML = '<div class="dosectl" id="doseCtl"><div class="dhead">⚖ Dosage à la balance</div>' + row('A', 'Résine A', R.maxA, R.sA) + row('B', (td.bName || 'Durcisseur') + ' B', R.maxB, R.sB) + '<div class="dinfo" id="doseInfo"></div></div>';
-const set = (k, v) => { const st = k === 'A' ? R.sA : R.sB, mx = k === 'A' ? R.maxA : R.maxB; dose[k] = clamp(Math.round(v / st) * st, 0, mx); $('#dose' + k).value = dose[k]; doseInfo(); app.actSig = ''; updateLive(); };
+const fg = v => String(+v.toFixed(1)).replace('.', ',');
+const pm = (k, d, st) => '<button type="button" class="dpm" data-k="' + k + '" data-d="' + d + '" aria-label="' + (d < 0 ? 'Retirer ' : 'Ajouter ') + fg(Math.abs(d) * st) + ' g"' + dis + '>' + (d < 0 ? '−' : '+') + fg(Math.abs(d) * st) + '</button>';
+const row = (k, lab, max, st) => '<div class="drow v2"><label for="dose' + k + 'o">' + lab + '</label><span class="dpg">' + pm(k, -10, st) + pm(k, -1, st) + '</span><span class="dnum"><input type="number" class="dval" id="dose' + k + 'o" min="0" max="' + max + '" step="' + st + '" inputmode="decimal" value="' + dose[k] + '" aria-label="Masse de ' + lab + ' (g)"' + dis + '><i>g</i></span><span class="dpg">' + pm(k, 1, st) + pm(k, 10, st) + '</span></div>';
+const sim = app.sim; let vpo = 0; for (let n = 0; n < sim.M; n++) if (sim.exists[n]) vpo += sim.Vp[n];
+const rr = res.mixB || 0.3, d0 = R.rec;
+const help = '<details class="dhelp" id="doseHelp"' + (app.doseHelp ? ' open' : '') + '><summary>Aide au calcul</summary><ol><li>Volume des pores de la pièce : <b>' + Math.round(vpo * 1e6) + ' cm³</b></li><li>Résine à préparer = volume × ρ (' + res.rho + ' kg/m³) × ' + potMarginOf().toFixed(1).replace('.', ',') + ' (marge) + 100 g (tuyaux) ≈ <b>' + fmtG(d0.tot) + '</b></li><li>Rapport du fabricant A : B = 100 : ' + fg(rr * 100) + ', soit A ≈ <b>' + fmtG(d0.A) + '</b> et B ≈ <b>' + fmtG(d0.B) + '</b></li></ol><button type="button" class="btn sm" id="doseUse"' + dis + '>Reporter ces masses sur la balance</button></details>';
+host.innerHTML = '<div class="dosectl" id="doseCtl"><div class="dhead">⚖ Dosage à la balance</div>' + row('A', 'Résine A', R.maxA, R.sA) + row('B', (td.bName || 'Durcisseur') + ' B', R.maxB, R.sB) + '<div class="dinfo" id="doseInfo"></div>' + help + '</div>';
+$('#doseHelp', host).addEventListener('toggle', e => { app.doseHelp = e.target.open; });
+const set = (k, v) => { const st = k === 'A' ? R.sA : R.sB, mx = k === 'A' ? R.maxA : R.maxB; dose[k] = clamp(Math.round(v / st) * st, 0, mx); $('#dose' + k + 'o').value = dose[k]; doseInfo(); app.actSig = ''; updateLive(); };
 ['A', 'B'].forEach(k => {
-$('#dose' + k, host).addEventListener('input', e => { dose.note = ''; set(k, +e.target.value); });
 const nb = $('#dose' + k + 'o', host);
 nb.addEventListener('change', () => { const v = parseFloat(String(nb.value).replace(',', '.')); dose.note = ''; set(k, isFinite(v) ? v : 0); nb.value = dose[k]; if (isFinite(v) && v >= 0 && Math.abs(v - dose[k]) > 1e-9) { const st = k === 'A' ? R.sA : R.sB; dose.note = String(v).replace('.', ',') + ' g arrondi à ' + String(dose[k]).replace('.', ',') + ' g (balance au pas de ' + String(st).replace('.', ',') + ' g' + (v > (k === 'A' ? R.maxA : R.maxB) ? ', maximum du seau' : '') + ')'; doseInfo(); dropAlert('doseStep'); addAlert('doseStep', 'info', 'Masse arrondie', 'La balance affiche au pas de ' + String(st).replace('.', ',') + ' g : ' + String(v).replace('.', ',') + ' g devient ' + String(dose[k]).replace('.', ',') + ' g' + (v > (k === 'A' ? R.maxA : R.maxB) ? ' (maximum du seau)' : '') + '.', 8000); } });
 nb.addEventListener('keydown', e => { if (e.key === 'Enter') nb.blur(); });
 });
 $$('.dpm', host).forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; dose.note = ''; set(k, dose[k] + (+b.dataset.d) * (k === 'A' ? R.sA : R.sB)); }));
+{ const u = $('#doseUse', host); if (u) u.addEventListener('click', () => { dose.note = ''; set('A', d0.A); set('B', d0.B); }); }
 doseInfo();
 }
 function doseInfo() {
@@ -7891,7 +8198,7 @@ if (n === 0) { app.tw = app.tw.filter(t => !(t.o === proc && (t.k === 'releaseP'
 if (n === 1) { proc.drapeP = 0; tw(proc, 'drapeP', 1, 6, 0.6); }
 if (n === 3) { proc.bagP = 0; proc.Pcav = PATM; proc.pumpOn = false; app.flags.pumped = false; app.flags.leakDone = false; app.leakMsg = ''; proc.tapeLay = 0; tw(proc, 'tapeLay', 1, 3.2, 0.3); tw(proc, 'bagP', 1, 2.2, 5.2); }
 if (n === 4 && prev !== 4) { proc.mixP = 0; proc.potPrep = 0; proc.pourA = 0; proc.pourB = 0; app.tw = app.tw.filter(t => !(t.o === proc && (t.k === 'pourA' || t.k === 'pourB' || t.k === 'mixP'))); dose.A = 0; dose.B = 0; dose.done = false; dose.auto = false; applyDose(); }
-if (n === 4 || n === 5) { checkPotLife(); const res = RESINS[params.resin], mu = IS.viscosity(res, Math.min(params.Tpot, params.Tmold), 0); if (mu > 1) addAlert('muHigh', 'bad', 'Résine trop visqueuse pour infuser', RESINS[params.resin].short + ' : ≈ ' + (mu < 10 ? mu.toFixed(1).replace('.', ',') : mu.toFixed(0)) + ' Pa·s à ' + Math.min(params.Tpot, params.Tmold) + ' °C, alors qu’une infusion demande moins de 1 Pa·s (idéalement 0,1 à 0,5). Chauffez le pot et le moule (Paramètres › Procédé), par exemple vers 80 à 100 °C pour l’époxy haute Tg.', 16000); }
+if (n === 4 || n === 5) { checkPotLife(); const res = RESINS[params.resin], mu = IS.viscosity(res, Math.min(params.Tpot, params.Tmold), 0); if (mu > 1) addAlert('muHigh', 'bad', 'Résine trop visqueuse pour infuser', RESINS[params.resin].short + ' : ≈ ' + (mu < 10 ? mu.toFixed(1).replace('.', ',') : mu.toFixed(0)) + ' Pa·s à ' + Math.min(params.Tpot, params.Tmold) + ' °C, alors qu’une infusion demande moins de 1 Pa·s (idéalement 0,1 à 0,5). Chauffez le pot et le moule (Configurer la pièce › Procédé), par exemple vers 80 à 100 °C pour l’époxy haute Tg.', 16000); }
 if (n === 5) { setWarp(10); setPlay(true); clearTimeout(app.autoTimer); }
 if (n === 7 && prev !== 7) { if (!app.sim.ventOpen) app.sim.openVent(); startDemold(); }
 if (n === 7 && app.field !== 'off') setField('off');
@@ -8146,6 +8453,8 @@ $('#btnPrev').disabled = app.phase === 0;
 const last = app.phase === 7;
 $('#btnNext').textContent = last ? 'Terminé' : 'Étape suivante →'; updateNext();
 $('#warpBox').style.visibility = app.phase >= 5 && app.phase <= 6 ? 'visible' : 'hidden';
+$('.transport').classList.toggle('nowarp', !(app.phase >= 5 && app.phase <= 6));
+{ const sp = $('#stepper'), on = sp.querySelector('.st.on'); if (on && sp.scrollWidth > sp.clientWidth + 4) sp.scrollLeft = on.offsetLeft - (sp.clientWidth - on.offsetWidth) / 2; }
 }
 const LABTH = [[/^(s_)?(mold|release|rel)$/, 'moule'], [/^(s_)?(plies|ply\w*|core)$/, 'renfort'], [/^(canA|canB|pot)$/, 'resine'], [/^(s_)?(peel|perf|dm|bag|tape|pleat)$/, 'conso'],
 [/^(inlet|vent|plugIn|plugVent|brake|clampIn|clampVent|frontD|frontP)$/, 'flux'], [/^(trap|pump|gauge)$/, 'vide'], [/^(tc|potTc|tcd|sensors)$/, 'jumeau']];
@@ -8162,8 +8471,11 @@ const ch = app.challenge ? '<div class="chal"><b>Défi en cours</b><br>Un défau
 let body = p.html(); const cut = body.indexOf('</p>') + 4;
 const intro = body.slice(0, cut); let rest = body.slice(cut);
 const hasRep = rest.indexOf('<div id="report"></div>') >= 0; rest = rest.replace('<div id="report"></div>', '');
-$('#pane-step').innerHTML = '<div class="kick">Étape ' + (app.phase + 1) + ' sur 8</div><h2>' + p.title + '</h2>' + ch + intro + '<div class="actions" id="acts"></div><div id="stepCtl"></div><div class="todo" id="todo" hidden></div><div class="live" id="live"></div>' + (hasRep ? '<div id="report"></div>' : '') + '<div class="expl">' + rest + '</div>' + quizHtml(app.phase);
-wireQuiz(app.phase);
+$('#pane-step').innerHTML = '<div class="kick"><span>Étape ' + (app.phase + 1) + ' sur 8</span><span id="actsQ"></span></div><button type="button" class="cfgsum" id="cfgSum" title="Configurer la pièce" aria-haspopup="dialog"></button><h2>' + p.title + '</h2>' + ch + intro + '<div class="actions" id="acts"></div><div id="stepCtl"></div><div class="live" id="live"></div>' + (hasRep ? '<div id="report"></div>' : '') + '<div class="expl">' + rest + '</div>' + docLinksHtml(app.phase) + quizHtml(app.phase);
+wireQuiz(app.phase); updateCfgSum();
+$('#cfgSum').addEventListener('click', () => openWin('cfgWin'));
+$$('#pane-step [data-docf]').forEach(b => b.addEventListener('click', () => openDoc('fiches', { f: b.dataset.docf })));
+$$('#pane-step [data-docg]').forEach(b => b.addEventListener('click', () => openDoc('models', { g: b.dataset.docg })));
 app.actSig = ''; updateStepper(); renderCtl(true); updateLive(true);
 }
 function stepFinished() {
@@ -8192,7 +8504,7 @@ const b = $('#btnNext'); if (!b) return;
 const last = app.phase === 7, todo = stepTodo();
 b.disabled = todo.length > 0 || !!app.ff;
 b.title = todo.length ? 'À faire d’abord : ' + todo.join(', ') + '. Les cases d’étape, en haut, permettent de passer outre (avec les conséquences sur la pièce).' : '';
-{ const nh = $('#nextHint'); if (nh) { const t = todo.length ? '<b>' + (last ? 'Terminé' : 'Étape suivante') + ' grisé</b> : ' + todo.join(' · ') : ''; if (nh.dataset.h !== t) { nh.innerHTML = t; nh.dataset.h = t; nh.hidden = !t; } } }
+{ const nh = $('#nextHint'); if (nh) { const t = todo.length ? '<b>' + (last ? 'Pour terminer' : 'Pour continuer') + '</b> : ' + todo.join(' · ') : ''; if (nh.dataset.h !== t) { nh.innerHTML = t; nh.dataset.h = t; nh.hidden = !t; } } }
 const el = $('#todo'); if (el) { const h = todo.length ? '<b>À faire avant la fin de l’étape</b> : ' + todo.join(' · ') : ''; if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; el.hidden = !h; } }
 }
 function renderCtl(force) {
@@ -8252,7 +8564,7 @@ params.layup = 'custom'; params.customAngles = a.slice(0, 24); params.plies = pa
 syncParamFields(['layup', 'plies']); renderLayCtl($('#stepCtl')); scheduleRebuild();
 }
 function syncParamFields(keys) {
-keys.forEach(k => { const el = $('#p_' + k), o = $('#p_' + k + '_o'), f = SCHEMA.reduce((r, g) => r || g.f.find(x => x.k === k), null); if (el) el.value = getK(k); if (o && f && f.fmt) o.textContent = f.fmt(+getK(k)); });
+keys.forEach(k => { const el = $('#p_' + k), o = $('#p_' + k + '_o'), f = SCHEMA.reduce((r, g) => r || g.f.find(x => x.k === k), null); if (el) el.value = getK(k); if (o && f && f.fmt) o.value = f.fmt(+getK(k)); }); updateModMarks();
 }
 function renderLayCtl(host) {
 if (!host) return;
@@ -8280,8 +8592,8 @@ if (live.dataset.h !== h) { live.innerHTML = h; live.dataset.h = h; }
 const acts = p.acts();
 const sig = app.phase + '|' + acts.map(a => a.id + a.label + (a.disabled ? 1 : 0)).join('|');
 if (sig !== app.actSig) {
-app.actSig = sig; const host = $('#acts'); host.innerHTML = '';
-acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = a.id; b.className = 'btn ' + (a.cls || ''); b.textContent = a.label; b.disabled = !!a.disabled; b.addEventListener('click', () => { if (!/^(rst|again|dose|tds|dsc7)/.test(a.id)) app.hideUntil = app.phase; a.fn(); app.actSig = ''; updateLive(); }); host.appendChild(b); });
+app.actSig = sig; const host = $('#acts'), hq = $('#actsQ'); host.innerHTML = ''; if (hq) hq.innerHTML = '';
+acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = a.id; b.className = 'btn ' + (a.cls || '') + (/^rst/.test(a.id) ? ' quiet' : ''); b.textContent = a.label; b.disabled = !!a.disabled; b.addEventListener('click', () => { if (!/^(rst|again|dose|tds|dsc7)/.test(a.id)) app.hideUntil = app.phase; a.fn(); app.actSig = ''; updateLive(); }); if (/^rst/.test(a.id) && hq) { b.textContent = '↺ Recommencer l’étape'; b.title = 'Revenir au début de cette étape'; hq.appendChild(b); } else host.appendChild(b); });
 }
 if (app.phase === 7) renderReport();
 updateNext(); if (app.phase === 5 || app.phase === 3) renderCtl();
@@ -9171,6 +9483,32 @@ finally { app.repBusy = false; updateLive(); }
 }
 function wire() {
 $('#btnShot').addEventListener('click', takeShot);
+$('#btnCfg').addEventListener('click', () => toggleWin('cfgWin'));
+$('#btnAlea').addEventListener('click', () => toggleWin('aleaWin'));
+$$('.win [data-close]').forEach(b => b.addEventListener('click', () => { const w = b.closest('.win'); closeWin(); const o = w && $('[aria-controls="' + w.id + '"]'); if (o) o.focus({ preventScroll: true }); }));
+$('#btnDoc').addEventListener('click', () => openDoc());
+$('#docClose').addEventListener('click', closeDoc);
+$('#docOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeDoc(); });
+$$('#docTabs button').forEach(b => b.addEventListener('click', () => { app.docTab = b.dataset.d; renderDoc(); }));
+$('#docQ').addEventListener('input', docFilter);
+{ const pop = $('#viewPop'), bv = $('#btnView');
+const setPop = on => { pop.hidden = !on; bv.setAttribute('aria-expanded', String(on)); bv.classList.toggle('on', on); };
+bv.addEventListener('click', e => { e.stopPropagation(); setPop(pop.hidden); });
+$('#viewPopX').addEventListener('click', () => { setPop(false); bv.focus(); });
+document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !bv.contains(e.target)) setPop(false); });
+app.closeViewPop = () => { if (pop.hidden) return false; setPop(false); return true; }; }
+{ const vp = $('#vp'), b = $('#btnVpSize');
+b.addEventListener('click', () => { const on = !vp.classList.contains('small'); vp.classList.toggle('small', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Agrandir la vue 3D' : 'Réduire la vue 3D'; b.setAttribute('aria-label', b.title); }); }
+document.addEventListener('keydown', e => {
+if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+if (e.key === 'Escape') { if (!$('#docOv').hidden) { closeDoc(); return; } if ($('.cfm') || !$('#repOv').hidden || !$('#tdsOv').hidden || !$('#rsOv').hidden || !$('#shotBox').hidden) return; if (app.closeViewPop && app.closeViewPop()) return; if (closeWin()) return; return; }
+const t = e.target, tag = (t && t.tagName) || '';
+if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || (t && t.isContentEditable) || t === $('#gl') || (t && t.closest && t.closest('[role="tablist"], .cfm, .rs-ov:not([hidden])'))) return;
+if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'SUMMARY') { if (app.phase >= 5 && app.phase <= 6) { e.preventDefault(); if (app.playing) $('#btnPause').click(); else $('#btnPlay').click(); } return; }
+if (e.key === 'ArrowRight') { const b = $('#btnNext'); if (!b.disabled) { e.preventDefault(); b.click(); } return; }
+if (e.key === 'ArrowLeft') { const b = $('#btnPrev'); if (!b.disabled) { e.preventDefault(); b.click(); } return; }
+if (e.key === '?') { addAlert('keys', 'info', 'Raccourcis clavier', 'Espace : lecture ou pause (infusion, cuisson) · → : étape suivante · ← : étape précédente · Échap : fermer une fenêtre. Dans un champ de valeur, ↑ et ↓ changent la valeur d’un pas.', 12000); renderAlerts(); }
+});
 $('#repPdf').addEventListener('click', exportPdf);
 { const closeRep = () => { $('#repOv').hidden = true; $('#repPages').innerHTML = ''; }; $('#repClose').addEventListener('click', closeRep);
 $('#repOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeRep(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#repOv').hidden) closeRep(); }); }
@@ -9199,7 +9537,7 @@ $$('.pane').forEach(p => { p.setAttribute('role', 'tabpanel'); p.setAttribute('a
 $('.tabs').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return; const B = $$('.tabs button'), i = B.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); const j = e.key === 'Home' ? 0 : e.key === 'End' ? B.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + B.length) % B.length; B[j].focus(); B[j].click(); });
 $$('.tabs button').forEach(b => b.addEventListener('click', () => {
 app.tab = b.dataset.t; $$('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
-$$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + app.tab)); updateMeasures(); if (app.tab === 'mat') renderMaterials(); if (app.tab === 'mod') renderModels(); if (app.tab === 'mes') { updateCharts(); updateSection(); updateProfiles(); }
+$$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + app.tab)); updateMeasures(); if (app.tab === 'mat') renderMaterials(); if (app.tab === 'mes') { updateCharts(); updateSection(); updateProfiles(); }
 }));
 $$('#views button').forEach(b => b.addEventListener('click', () => { setViewBtn(b.dataset.v); app.stage && app.stage.setView(b.dataset.v); }));
 $('#optExplode').addEventListener('change', e => { const on = e.target.checked; if (app.stage) { app.stage.setExplode(on); app.stage.setView(on ? 'layers' : 'iso'); setViewBtn(on ? '' : 'iso'); } renderMaterials(); });
@@ -9269,7 +9607,7 @@ if (app.hideUntil != null && (app.hideUntil !== app.phase || stepFinished())) ap
 st.labelsBusy = app.hideUntil === app.phase || [1, 2, 4].indexOf(app.phase) < 0 && (app.tw.some(t => t.k !== 'inletPrimed' && t.k !== 'ventPrimed') || (app.phase === 7 && app.demoldT != null && (proc.demold || 0) < 1) || !st.settled(app.phase));
 st.frame(dt);
 if (dt > 0.045) slow++; else slow = Math.max(0, slow - 0.5);
-if (slow > 90 && view.hq) { view.hq = false; applyView(); slow = 0; const cb = $('#p_view_hq'); if (cb) cb.checked = false; addAlert('perf', 'info', 'Qualité réduite', 'Le rendu a été allégé pour rester fluide. Réactivez la qualité maximale dans Paramètres › Affichage.', 8000); }
+if (slow > 90 && view.hq) { view.hq = false; applyView(); slow = 0; const cb = $('#p_view_hq'); if (cb) cb.checked = false; addAlert('perf', 'info', 'Qualité réduite', 'Le rendu a été allégé pour rester fluide. Réactivez la qualité maximale dans le menu Affichage de la vue.', 8000); }
 }
 uiAcc += dt;
 if (uiAcc > 0.25) {

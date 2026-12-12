@@ -4,17 +4,17 @@ const setup = process.argv[3] ? JSON.parse(process.argv[3]) : {};
 (async () => {
   const { b, p } = await H.open(setup.ctx || {});
   const T0 = Date.now();
-  if (!setup.noTips) await p.check('#optTips');
+  if (!setup.noTips) await p.evaluate(() => { const c = document.getElementById('optTips'); if (!c.checked) c.click(); });
   // set params through param pane
   if (setup.params) {
-    await p.click('text=Paramètres'); await p.waitForTimeout(300);
+    await p.click('#btnCfg'); await p.waitForTimeout(300);
     for (const [k, v] of Object.entries(setup.params)) {
       const ok = await p.evaluate(([k, v]) => { const el = document.getElementById('p_' + k.replace('.', '_')); if (!el) return 'missing ' + k;
         if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); return 'ok ' + k + '=' + (el.type==='checkbox'?el.checked:el.value); }, [k, v]);
       console.log(ok);
     }
     await p.waitForTimeout(1500);
-    await p.click('.tabs >> text=Étape').catch(()=>{});
+    await p.evaluate(() => { document.querySelectorAll('.win:not([hidden]) [data-close]').forEach(b => b.click()); document.querySelector('.tabs button[data-t="step"]').click(); });
   }
   for (let ph = 0; ph < 8; ph++) {
     const t = Date.now();

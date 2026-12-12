@@ -2,7 +2,7 @@ const H = require('./h.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const { b, ctx, p } = await H.open();
-  await p.check('#optTips');
+  await p.evaluate(() => { const c = document.getElementById('optTips'); if (!c.checked) c.click(); });
   const st = () => p.evaluate(() => ({ step: document.querySelector('#pane-step h2')?.innerText, clock: document.getElementById('clock')?.innerText, ff: (f => f && !f.hidden ? f.innerText.replace(/\n/g, ' ') : null)(document.getElementById('ffBox')), next: document.getElementById('btnNext').disabled }));
   const waitFF = async (max = 600) => { for (let i = 0; i < max; i++) { await sleep(500); const s = await st(); if (!s.ff) return i * 0.5; } return -1; };
   const log = (...a) => console.log(...a);
@@ -55,9 +55,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.click('#warp button:has-text("100")').catch(()=>log('no x100'));
   await sleep(8000); log('G after 8s x100:', JSON.stringify(await st()));
   // change param mid-infusion
-  await p.click('.tabs button[data-t="par"]'); await sleep(300);
+  await p.click('#btnCfg'); await sleep(300);
   await p.evaluate(() => { const el = document.getElementById('p_Tmold'); el.value = 30; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await sleep(1500); await p.click('.tabs button[data-t="step"]');
+  await sleep(1500); await p.evaluate(() => { document.querySelectorAll('.win:not([hidden]) [data-close]').forEach(b => b.click()); document.querySelector('.tabs button[data-t="step"]').click(); });
   log('G after Tmold change mid-infusion:', JSON.stringify(await st()), (await p.evaluate(() => Array.from(document.querySelectorAll('#acts button')).map(b => b.innerText).join(' / '))));
   // reverse playback
   await p.click('#btnRev').catch(e => log('rev click fail')); await sleep(3000); log('H after reverse 3s:', JSON.stringify(await st()));
