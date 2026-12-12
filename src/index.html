@@ -1006,7 +1006,7 @@ return res.Tg0 + (res.TgInf - res.Tg0) * x;
 const CLONE_ARRS = ['f', 'ap', 'alpha', 'Pn', 'Pb', 'mAir', 'tSat', 'T', 'Tw', 'sigMax', 'void_', 'voidB', 'voidTr', 'voidTrM', 'isoT', 'voidMa', 'voidMi', 'voidDg', 'voidLk', 'voidVac', 'voidIn', 'voidBo', 'spotR', 'lineX', 'spotCov', 'sm', 'smB', 'waterL', 'TmaxC', 'dmgT', 'Tfix', 'Pref', 'kind', 'stt', 'mu', 'Q', 'conn', 'Vf', 'hp', 'Vp'];
 const CLONE_SC = ['t', 'inletOpen', 'ventOpen', 'Pv', 'vacuumP', 'vacLost', 'Tset', 'Pin', 'Tmold', 'alphaPot', 'Tpc', 'TpMax', 'potKg0', 'potGelLogged', 'potGelAt', 'weldLogged', 'massIn', 'massTrap', 'volIn', 'filledAt', 'frontVentAt', 'gelAt',
 'stalledAt', 'fillPlateau', 'TcMax', 'primeAcc', 'fMarkF', 'fMarkT', 'potEmpty', 'potEmptyAt', 'hoseOut', 'hoseOutT', 'cureEndAt', 'pocketN', 'pocketPa', 'pocketMax', 'pocketBud', 'pocketFill', 'pocketVent', 'hoseAir',
-'curing', 'boilLogged', 'voidOut', 'burnLogged', 'lastLog', 'lastDt', 'thermAcc', 'quiet', 'anyFront', 'lastDP', 'lastQin', 'lastQout', 'trappedVol', 'tStart', 'tClose', 'mainOff'];
+'curing', 'boilLogged', 'voidOut', 'burnLogged', 'lastLog', 'lastDt', 'thermAcc', 'quiet', 'anyFront', 'lastDP', 'lastQin', 'lastQout', 'trappedVol', 'tStart', 'tClose', 'mainOff', 'mainOffAuto'];
 const V_SEAL = 0.010;
 const PRIME_T = 45, V_PRIME = 1.0e-4, V_HOSE = 0.6 * V_PRIME;
 const POT_TRACK = 0.1;
@@ -1690,7 +1690,7 @@ if (l.prime >= PRIME_T) { this.activateSeq(l); this.log('Ligne d’entrée ' + (
 });
 }
 activateSeq(l) {
-if (l.closePrev) { l.closePrev = false; this.seqLines.forEach(m => { if (m.k < l.k && m.open) this.closeSeq(m.k); }); this.setMainOff(true); }
+if (l.closePrev) { l.closePrev = false; this.seqLines.forEach(m => { if (m.k < l.k && m.open) this.closeSeq(m.k); }); this.setMainOff(true, true); }
 l.nodes.forEach(n => {
 if (this.f[n] < 1) { const dv = (1 - this.f[n]) * this.Vp[n]; this.volIn += dv; this.massIn += dv * this.res.rho; }
 this.kind[n] = 1; this.f[n] = 1; this.ap[n] = 0; this.alpha[n] = this.alphaPot; if (!(this.tSat[n] >= 0)) this.tSat[n] = this.t;
@@ -1703,11 +1703,11 @@ l.nodes.forEach(n => { if (this.kind[n] === 1) this.kind[n] = 0; });
 if (!quietLog) this.log('Fermeture de la ligne d’entrée ' + (k + 1), 'inlet');
 return true;
 }
-setMainOff(off) {
+setMainOff(off, auto) {
 if (!!this.mainOff === !!off) return;
-this.mainOff = !!off; this.quiet = 0;
+this.mainOff = !!off; this.mainOffAuto = !!(off && auto); this.quiet = 0;
 for (let n = 0; n < this.M; n++) if (this.kind0[n] === 1) this.kind[n] = off ? 0 : (this.inletOpen && this.primeAcc >= PRIME_T && !this.hoseOut && !this.potEmpty ? 1 : 0);
-this.log(off ? 'Ligne d’entrée 1 fermée par le pilote' : 'Ligne d’entrée 1 rouverte', 'inlet');
+this.log(off ? 'Ligne d’entrée 1 fermée' + (auto ? ' par le pilote' : '') : 'Ligne d’entrée 1 rouverte', 'inlet');
 }
 seqPilot() {
 const L = this.seqLines; if (!L.length) return;
@@ -6847,7 +6847,7 @@ live: () => [],
 acts: () => {
 const s = app.sim;
 return [
-{ id: 'in', label: s.inletOpen ? (s.filledAt != null ? '■ Fermer l’entrée et consolider' : '■ Fermer le robinet d’entrée') : '▶ Ouvrir le robinet d’entrée', cls: 'c-accent', fn: toggleInlet },
+{ id: 'in', label: s.inletOpen ? (s.filledAt != null ? '■ Fermer l’entrée et consolider' : s.mainOff ? '▶ Rouvrir le robinet d’entrée' : '■ Fermer le robinet d’entrée') : '▶ Ouvrir le robinet d’entrée', cls: 'c-accent', fn: toggleInlet },
 { id: 'hose', cls: 'c-resin sec', label: s.hoseOut ? '⤵ Replonger le tuyau dans le pot' : '⤴ Sortir le tuyau du pot', disabled: !s.inletOpen || s.potEmpty || s.filledAt != null || s.stalledAt != null, fn: () => { s.setHoseOut(!s.hoseOut); hoseAlert(); renderCtl(); } },
 { id: 'vent', cls: 'c-valve sec', label: s.ventOpen ? '⊗ Fermer le robinet d’évent' : '⊙ Rouvrir le robinet d’évent', fn: () => { s.ventOpen ? s.closeVent() : s.openVent(); renderCtl(); } },
 { id: 'rst', label: '↺ Recommencer', fn: () => resetProcess() }
@@ -7691,6 +7691,7 @@ renderAlerts();
 }
 function toggleInlet() {
 const s = app.sim;
+if (s.inletOpen && s.mainOff && s.filledAt == null) { s.setMainOff(false); return; }
 if (s.inletOpen) { s.closeInlet(); return; }
 if (!app.setupShot && !app.ff) { try { const cvs = captureLight(); if (cvs) app.setupShot = Object.assign(jpegOf(cvs, 0.88), { t: s.t }); } catch (e) { app.setupShot = null; } }
 s.openInlet();
@@ -8221,6 +8222,7 @@ $$('#seqCtl .srow button').forEach(b => b.addEventListener('click', () => {
 const k = +b.closest('.srow').dataset.k;
 if (k === 0) { if (s.inletOpen) s.setMainOff(!s.mainOff); }
 else { const l = s.seqLines[k - 1]; if (l.open) s.closeSeq(k); else s.openSeq(k); }
+if (s.inletOpen && s.mainOff && !s.seqLines.some(l => l.open)) s.closeInlet();
 app.actSig = ''; updateLive(); renderCtl();
 }));
 }
@@ -8228,7 +8230,7 @@ function updateSeqCtl() {
 const s = app.sim; if (!$('#seqCtl')) return;
 const st = (open, at, reached, closed, prim) => open ? (prim ? 'amorçage…' : 'ouverte' + (at != null ? ' depuis ' + fmtT(s.t - at) : '')) : closed ? 'fermée après usage' : reached ? 'front arrivé' : 'fermée';
 const m = s.inletOpen && !s.mainOff;
-setTxt($('#seqS0'), !s.inletOpen ? (s.tStart != null ? 'fermée' : 'à ouvrir (robinet d’entrée)') : s.mainOff ? 'fermée par le pilote' : s.primeAcc < 45 ? 'amorçage…' : 'ouverte');
+setTxt($('#seqS0'), !s.inletOpen ? (s.tStart != null ? 'fermée' : 'à ouvrir (robinet d’entrée)') : s.mainOff ? (s.mainOffAuto ? 'fermée par le pilote' : 'fermée') : s.primeAcc < 45 ? 'amorçage…' : 'ouverte');
 const b0 = $('#seqB0'); setTxt(b0, m ? 'Fermer' : 'Ouvrir'); b0.disabled = !s.inletOpen || s.curing; b0.classList.toggle('on', m);
 s.seqLines.forEach(l => {
 setTxt($('#seqS' + l.k), st(l.open, l.at, l.reachedAt != null, l.closedAt != null && !l.open, (l.prime || 0) < 45));
