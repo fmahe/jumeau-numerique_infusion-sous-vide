@@ -730,6 +730,37 @@ small, .hint, .note { font-size: max(12px, 1em); }
   .dosectl .drow.v2 { grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "m n p"; }
   .dosectl .drow.v2 > label { grid-area: l; } .dosectl .drow.v2 > .dpg:nth-of-type(1) { grid-area: m; } .dosectl .drow.v2 > .dnum { grid-area: n; justify-content: center; } .dosectl .drow.v2 > .dpg:last-child { grid-area: p; }
 }
+/* finitions : champs conseillés, graphiques agrandis, quiz, visite guidée */
+.fsug { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--surface); border: 1px dashed var(--accent); border-radius: 7px; padding: 3px 8px; cursor: pointer; }
+.fsug:hover { background: var(--accent-soft); }
+.chbig { float: right; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 16px; line-height: 1; cursor: pointer; margin: -4px 0 0 8px; }
+.chbig:hover { border-color: var(--accent); color: var(--accent); }
+.panel.big .chbig { display: none; }
+.ch-box { width: min(1280px, 100%); max-height: calc(100vh - 32px); }
+.ch-box .panel { box-shadow: none; border: 0; padding: 6px 0 0; }
+.ch-box .panel > h3 { display: none; }
+.ch-box canvas.ch { height: min(62vh, 600px) !important; }
+.ch-box canvas.sl { height: min(42vh, 360px) !important; }
+.ctsel { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.ctsel select { min-height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--surface); color: var(--fg); font-size: 14px; font-weight: 600; }
+.quiz > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.quiz .qsc { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.quiz .qsc.ok { color: var(--ok); font-weight: 600; } .quiz .qsc.part { color: var(--accent); font-weight: 600; }
+.quiz .qo { gap: 7px; }
+.quiz .qo button { min-height: 44px; padding: 10px 12px; font-size: 14px; line-height: 1.35; }
+.quiz .qq p { font-size: 14.5px; }
+.topbar .tbq { min-width: 38px; justify-content: center; font-weight: 700; font-size: 16px; }
+#tour { background: transparent; display: block; z-index: 1200; pointer-events: none; }
+.tourbox { pointer-events: auto; }
+#tour[hidden] { display: none; }
+.tourbox { position: fixed; padding: 14px 16px 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.tourbox h3 { margin: 2px 0 6px; font-family: var(--f-cond); font-size: 20px; font-weight: 600; }
+.tourbox p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.5; }
+.tourbox .tour-n { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+.tourbox .actions { justify-content: flex-end; }
+.tourbox .actions .quiet { margin-right: auto; }
+.tour-on { outline: 4px solid var(--accent) !important; outline-offset: 3px; border-radius: 14px; }
+@media (max-width: 760px) { .topbar .tbq { flex: 0 0 44px; } .chbig { width: 40px; height: 40px; } }
 </style>
 
 <header class="top">
@@ -744,6 +775,7 @@ small, .hint, .note { font-size: max(12px, 1em); }
     <button class="btn tb" id="btnCfg" type="button" aria-haspopup="dialog" aria-controls="cfgWin" aria-expanded="false"><span aria-hidden="true">⚙</span><span class="lg">Configurer la pièce</span><span class="sh">Pièce</span></button>
     <button class="btn tb" id="btnAlea" type="button" aria-haspopup="dialog" aria-controls="aleaWin" aria-expanded="false"><span aria-hidden="true">⚠</span><span class="lg">Défis et aléas</span><span class="sh">Aléas</span><span class="cnt" id="aleaCnt" hidden></span></button>
     <button class="btn tb" id="btnDoc" type="button" aria-haspopup="dialog" aria-controls="docOv"><span aria-hidden="true">📖</span><span class="lg">Documentation</span><span class="sh">Docs</span></button>
+    <button class="btn tb tbq" id="btnTour" type="button" title="Visite guidée de l’application" aria-label="Visite guidée de l’application">?</button>
   </nav>
 </header>
 
@@ -776,19 +808,23 @@ small, .hint, .note { font-size: max(12px, 1em); }
       <div class="fieldtip" id="fieldTip" hidden></div>
       <div class="legend" id="legend"><select id="fieldSel" aria-label="Champ affiché" title="Champ affiché sur la pièce">
             <option value="off">Rendu réaliste</option>
+            <optgroup label="Écoulement">
             <option value="P">Pression</option>
             <option value="tfill">Remplissage : isochrones</option>
+            <option value="mu">Viscosité</option>
+            <option value="sat">Saturation des mèches</option>
+            </optgroup><optgroup label="Thermique et cuisson">
             <option value="T">Température</option>
             <option value="exo">Exotherme (écart à la consigne)</option>
             <option value="alpha">Conversion α</option>
+            <option value="burn">Dommage thermique</option>
+            </optgroup><optgroup label="Qualité de la pièce">
             <option value="Vf">Taux de fibres Vf</option>
             <option value="void">Taux de porosité Vp</option>
             <option value="h">Épaisseur</option>
-            <option value="mu">Viscosité</option>
-            <option value="sat">Saturation des mèches</option>
-            <option value="burn">Dommage thermique</option>
             <option value="crack">Risque de fissuration</option>
             <option value="adh">Adhérence au démoulage</option>
+            </optgroup><optgroup label="Renfort et perméabilité">
             <option value="orient">Orientation des mèches</option>
             <option value="shear">Cisaillement du renfort</option>
             <option value="KX">Perméabilité K_X (global)</option>
@@ -797,7 +833,8 @@ small, .hint, .note { font-size: max(12px, 1em); }
             <option value="kx">Perméabilité k_x (géodésique)</option>
             <option value="ky">Perméabilité k_y (géodésique)</option>
             <option value="kz">Perméabilité k_z (géodésique)</option>
-          </select><div class="lbody"><canvas id="legC"></canvas><div class="lr"><span id="legA"></span><span class="lt" id="legT"></span><span id="legB"></span></div><div class="le" id="legE"></div></div></div>
+            </optgroup>
+          </select><button type="button" class="fsug" id="fieldSug" hidden></button><div class="lbody"><canvas id="legC"></canvas><div class="lr"><span id="legA"></span><span class="lt" id="legT"></span><span id="legB"></span></div><div class="le" id="legE"></div></div></div>
       <div class="shotbox" id="shotBox" hidden><div class="shotcard"><button class="shotx" id="shotX" type="button" title="Fermer" aria-label="Fermer">✕</button><img id="shotImg" alt="Capture de la vue 3D"><p id="shotMsg"></p></div></div>
       <div class="loading" id="loading">Chargement du moteur de rendu 3D…</div>
     </div>
@@ -830,18 +867,18 @@ small, .hint, .note { font-size: max(12px, 1em); }
     <div class="pane on" id="pane-step"></div>
     <div class="pane" id="pane-mes"><div class="mescharts">
   <div class="card panel">
-    <h3>Coupe longitudinale</h3>
+    <h3>Coupe longitudinale<button type="button" class="chbig" aria-label="Agrandir la coupe" title="Agrandir">⤢</button></h3>
     <p class="why" id="secWhy">Section au milieu de la pièce, épaisseur exagérée. La grille drainante (verte) conduit la résine vite ; elle descend ensuite dans le renfort (noir).</p>
     <canvas class="sl" id="slice"></canvas>
   </div>
   <div class="card panel">
-    <h3>Courbes du procédé</h3>
+    <h3>Courbes du procédé<button type="button" class="chbig" aria-label="Agrandir les courbes" title="Agrandir">⤢</button></h3>
     <p class="why" id="chWhy"></p>
     <div class="ctabs" id="ctabs"></div>
     <canvas class="ch" id="chart"></canvas>
   </div>
   <div class="card panel span2">
-    <h3>Profils aux capteurs</h3>
+    <h3>Profils aux capteurs<button type="button" class="chbig" aria-label="Agrandir les profils" title="Agrandir">⤢</button></h3>
     <p class="why" id="pfWhy"></p>
     <div class="pfbar"><div class="ctabs" id="pftabs"></div>
       <div class="sens" role="group" aria-label="Nombre de capteurs"><span>Capteurs</span><button type="button" id="sMinus" aria-label="Retirer un capteur">−</button><b id="sN">3</b><button type="button" id="sPlus" aria-label="Ajouter un capteur">+</button></div></div>
@@ -875,6 +912,13 @@ small, .hint, .note { font-size: max(12px, 1em); }
     <div id="tdsBody"></div>
   </div>
 </div>
+<div class="rs-ov" id="chOv" hidden>
+  <div class="rs-box card ch-box" role="dialog" aria-modal="true" aria-labelledby="chOvT">
+    <div class="rs-head"><h3 id="chOvT">Graphique</h3><button type="button" class="rs-x" id="chOvX" aria-label="Fermer">✕</button></div>
+    <div id="chHost"></div>
+  </div>
+</div>
+<div class="rs-ov" id="tour" hidden></div>
 <div class="rs-ov" id="docOv" hidden>
   <div class="rs-box card doc-box" role="dialog" aria-modal="true" aria-labelledby="docTitle">
     <div class="rs-head"><h3 id="docTitle">Documentation</h3><button type="button" class="rs-x" id="docClose" aria-label="Fermer">✕</button></div>
@@ -8219,7 +8263,8 @@ const CHALLENGES = [
 ];
 function quizHtml(n) {
 const qs = QUIZ[n] || [], st = (app.quiz[n] = app.quiz[n] || []);
-let h = '<details class="quiz"' + (st.some(x => x != null) ? ' open' : '') + '><summary>Quiz de l’étape</summary><div class="qz">';
+const nA = qs.filter((q, i) => st[i] != null).length, nG = qs.filter((q, i) => st[i] === q[2]).length;
+let h = '<details class="quiz"' + (nA ? ' open' : '') + '><summary><span>Quiz de l’étape</span><span class="qsc' + (nA === qs.length && qs.length ? (nG === qs.length ? ' ok' : ' part') : '') + '">' + (nA ? nG + '/' + qs.length + ' bonne' + (nG > 1 ? 's' : '') + ' réponse' + (nG > 1 ? 's' : '') + (nA < qs.length ? ' · ' + (qs.length - nA) + ' à faire' : '') : qs.length + ' question' + (qs.length > 1 ? 's' : '')) + '</span></summary><div class="qz">';
 qs.forEach((q, i) => {
 const ans = st[i];
 h += '<div class="qq"><p>' + q[0] + '</p><div class="qo">' + q[1].map((o, j) => '<button type="button" data-q="' + i + '" data-o="' + j + '"' + (ans != null ? ' disabled' : '') + ' class="' + (ans != null ? (j === q[2] ? 'good' : j === ans ? 'bad' : '') : '') + '">' + o + '</button>').join('') + '</div>' + (ans != null ? '<div class="qw"><b>' + (ans === q[2] ? 'Exact.' : 'Pas tout à fait.') + '</b> ' + q[3] + '</div>' : '') + '</div>';
@@ -9589,7 +9634,7 @@ let body = p.html(); const cut = body.indexOf('</p>') + 4;
 const intro = body.slice(0, cut); let rest = body.slice(cut);
 const hasRep = rest.indexOf('<div id="report"></div>') >= 0; rest = rest.replace('<div id="report"></div>', '');
 $('#pane-step').innerHTML = '<div class="kick"><span>Étape ' + (app.phase + 1) + ' sur 8</span><span id="actsQ"></span></div><button type="button" class="cfgsum" id="cfgSum" title="Configurer la pièce" aria-haspopup="dialog"></button><h2>' + p.title + '</h2>' + ch + intro + '<div class="actions" id="acts"></div><div id="stepCtl"></div><div class="live" id="live"></div>' + (hasRep ? '<div id="report"></div>' : '') + '<div class="expl">' + rest + '</div>' + docLinksHtml(app.phase) + quizHtml(app.phase);
-wireQuiz(app.phase); updateCfgSum();
+wireQuiz(app.phase); updateCfgSum(); updateFieldSug();
 $('#cfgSum').addEventListener('click', () => openWin('cfgWin'));
 $$('#pane-step [data-docf]').forEach(b => b.addEventListener('click', () => openDoc('fiches', { f: b.dataset.docf })));
 $$('#pane-step [data-docg]').forEach(b => b.addEventListener('click', () => openDoc('models', { g: b.dataset.docg })));
@@ -9852,8 +9897,8 @@ const CTABS = [
 ['m', 'Viscosité', 'Viscosité du pot (Castro–Macosko) : μ = μ∞·exp(E_μ/RT)·(α_g/(α_g − α))^(a + bα), qui baisse avec T, croît avec α et diverge au gel. Au-delà de 1 Pa·s environ, le front se fige : durée d’utilisation (pot life).']
 ];
 function buildCTabs() {
-$('#ctabs').innerHTML = CTABS.map(t => '<button type="button" data-c="' + t[0] + '"' + (t[0] === app.ctab ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
-$$('#ctabs button').forEach(b => b.addEventListener('click', () => { app.ctab = b.dataset.c; $$('#ctabs button').forEach(x => x.classList.toggle('on', x === b)); updateCharts(); }));
+$('#ctabs').innerHTML = '<label class="ctsel"><span>Grandeur</span><select id="ctSel">' + CTABS.map(t => '<option value="' + t[0] + '"' + (t[0] === app.ctab ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select></label>';
+$('#ctSel').addEventListener('change', e => { app.ctab = e.target.value; updateCharts(); });
 }
 function updateCharts() {
 const tt = CTABS.find(t => t[0] === app.ctab); setTxt($('#chWhy'), tt[2]);
@@ -10090,7 +10135,63 @@ s.t = tt;
 if (tt <= sn[0].t + 1e-9) setPlay(false);
 }
 function setWarp(w) { app.warp = w; $$('#warp button').forEach(b => b.classList.toggle('on', +b.dataset.w === w)); }
-function setField(f) { app.field = f; const sel = $('#fieldSel'); if (sel && sel.value !== f) sel.value = f; if (f === 'off') $('#legend').classList.remove('on'); updateFieldTexture(); }
+function setField(f) { app.field = f; const sel = $('#fieldSel'); if (sel && sel.value !== f) sel.value = f; if (f === 'off') $('#legend').classList.remove('on'); updateFieldTexture(); updateFieldSug(); }
+const FIELD_SUG = { 1: 'orient', 3: 'h', 4: 'mu', 5: 'tfill', 6: 'alpha', 7: 'void' };
+/* graphique agrandi : le panneau des Mesures est déplacé dans une grande fenêtre, puis remis en place */
+function openBigChart(panel) {
+if (!panel || app.bigCh) return;
+const ph = document.createComment('chart'); panel.parentNode.insertBefore(ph, panel);
+app.bigCh = { panel: panel, ph: ph, prevF: document.activeElement };
+const t = panel.querySelector('h3'); $('#chOvT').textContent = t ? t.firstChild.textContent : 'Graphique';
+panel.classList.add('big'); $('#chHost').appendChild(panel); $('#chOv').hidden = false;
+requestAnimationFrame(redrawMes); $('#chOvX').focus({ preventScroll: true });
+}
+function closeBigChart() {
+const b = app.bigCh; if (!b) return; app.bigCh = null;
+b.panel.classList.remove('big'); b.ph.parentNode.insertBefore(b.panel, b.ph); b.ph.remove(); $('#chOv').hidden = true;
+requestAnimationFrame(redrawMes); if (b.prevF && b.prevF.focus) b.prevF.focus({ preventScroll: true });
+}
+function redrawMes() { try { updateCharts(); updateSection(); updateProfiles(); } catch (e) { } }
+/* visite guidée : quatre bulles, au premier lancement puis par le bouton ? */
+const TOUR = [
+['#vp', 'La vue 3D', 'Faites-la tourner et zoomez à la souris ou au doigt. En bas à gauche, choisissez le champ affiché sur la pièce (pression, température, porosité…) ; le menu « Affichage » règle légendes, info-bulles et thème.'],
+['#stepper', 'Les 8 étapes', 'Du moule au démoulage. « Étape suivante » avance quand la consigne affichée dessous est remplie ; pendant l’infusion et la cuisson, réglez la lecture et la vitesse du temps.'],
+['.side', 'Le panneau', 'Étape : les actions à faire, ce que vous voyez et pourquoi, et un quiz. Mesures : les courbes des capteurs. Empilement : les couches du stratifié.'],
+['.topbar', 'Les fenêtres', 'Configurez la pièce (dimensions, renfort, résine, cuisson), ajoutez des aléas ou lancez un défi, et ouvrez la documentation. Le bouton ? relance cette visite.']
+];
+function startTour() { closeWin(); closeDoc(); app.tourI = 0; $('#tour').hidden = false; showTour(); window.addEventListener('resize', placeTour); window.addEventListener('scroll', placeTour, true); }
+function endTour() {
+$('#tour').hidden = true; $('#tour').innerHTML = ''; $$('.tour-on').forEach(e => e.classList.remove('tour-on'));
+window.removeEventListener('resize', placeTour); window.removeEventListener('scroll', placeTour, true);
+try { localStorage.setItem('jiTour', '1'); } catch (e) { }
+}
+function showTour() {
+const i = app.tourI, t = TOUR[i], el = $(t[0]); if (!el) { endTour(); return; }
+$$('.tour-on').forEach(e => e.classList.remove('tour-on')); el.classList.add('tour-on');
+const ov = $('#tour');
+ov.innerHTML = '<div class="tourbox card" role="dialog" aria-labelledby="tourT"><div class="tour-n">' + (i + 1) + ' / ' + TOUR.length + '</div><h3 id="tourT">' + t[1] + '</h3><p>' + t[2] + '</p><div class="actions"><button type="button" class="btn quiet" id="tourSkip">Passer la visite</button>' + (i ? '<button type="button" class="btn" id="tourPrev">← Précédent</button>' : '') + '<button type="button" class="btn primary" id="tourNext">' + (i === TOUR.length - 1 ? 'Terminer' : 'Suivant →') + '</button></div></div>';
+$('#tourSkip').addEventListener('click', endTour);
+const pv = $('#tourPrev'); if (pv) pv.addEventListener('click', () => { app.tourI--; showTour(); });
+$('#tourNext').addEventListener('click', () => { if (app.tourI >= TOUR.length - 1) endTour(); else { app.tourI++; showTour(); } });
+const r0 = el.getBoundingClientRect(); if (r0.top < 0 || r0.top > innerHeight * 0.6) el.scrollIntoView({ block: r0.height > innerHeight * 0.6 ? 'start' : 'center' });
+placeTour(); $('#tourNext').focus({ preventScroll: true });
+}
+function placeTour() {
+const t = TOUR[app.tourI], el = t && $(t[0]), bx = $('#tour .tourbox'); if (!el || !bx) return;
+const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, bw = Math.min(360, W - 24);
+bx.style.width = bw + 'px'; const bh = bx.offsetHeight;
+let top = r.bottom + 12 + bh < H ? r.bottom + 12 : r.top - 12 - bh > 0 ? r.top - 12 - bh : Math.max(12, Math.min(H - bh - 12, r.top + 12));
+let left = Math.max(12, Math.min(W - bw - 12, r.left + Math.min(24, r.width / 2)));
+bx.style.top = top + 'px'; bx.style.left = left + 'px';
+}
+function updateFieldSug() {
+const b = $('#fieldSug'), sel = $('#fieldSel'); if (!b || !sel) return;
+const k = FIELD_SUG[app.phase];
+$$('option', sel).forEach(o => { if (o.dataset.t == null) o.dataset.t = o.textContent; o.textContent = o.dataset.t + (o.value === k ? '  ★ conseillé' : ''); });
+const o = k && sel.querySelector('option[value="' + k + '"]');
+b.hidden = !o || app.field === k;
+if (o) { b.textContent = '★ Champ conseillé : ' + o.dataset.t; b.dataset.f = k; b.title = 'Afficher le champ conseillé pour cette étape'; }
+}
 function setViewBtn(v) { $$('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function applyView() {
 const st = app.stage; if (!st) return;
@@ -10210,7 +10311,7 @@ await saveFile('jumeau-infusion-' + slug(title) + '-' + stamp() + '.png', blob, 
 }
 function addShotButtons() {
 const svg = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-const tabName = (sel) => { const b = $(sel + ' button.on'); return b ? b.textContent : ''; };
+const tabName = (sel) => { const b = $(sel + ' button.on'); if (b) return b.textContent; const x = $(sel + ' select'); return x && x.selectedIndex >= 0 ? x.options[x.selectedIndex].text : ''; };
 const defs = [
 ['slice', () => shotChart(['slice'], 'Coupe longitudinale', 'Temps ' + fmtT(app.sim.t) + ' · ' + layName())],
 ['chart', () => shotChart(['chart'], 'Courbes du procédé · ' + tabName('#ctabs'), 'Temps ' + fmtT(app.sim.t))],
@@ -10604,6 +10705,12 @@ $('#btnCfg').addEventListener('click', () => toggleWin('cfgWin'));
 $('#btnAlea').addEventListener('click', () => toggleWin('aleaWin'));
 $$('.win [data-close]').forEach(b => b.addEventListener('click', () => { const w = b.closest('.win'); closeWin(); const o = w && $('[aria-controls="' + w.id + '"]'); if (o) o.focus({ preventScroll: true }); }));
 $('#btnDoc').addEventListener('click', () => openDoc());
+$('#fieldSug').addEventListener('click', e => { app.autoField = false; setField(e.currentTarget.dataset.f); });
+$$('.chbig').forEach(b => b.addEventListener('click', () => openBigChart(b.closest('.panel'))));
+$('#chOvX').addEventListener('click', closeBigChart);
+$('#chOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeBigChart(); });
+$('#btnTour').addEventListener('click', () => startTour());
+try { if (!localStorage.getItem('jiTour') && !navigator.webdriver) setTimeout(() => { if ($('#docOv').hidden && !$('.cfm')) startTour(); }, 1500); } catch (e) { }
 $('#docClose').addEventListener('click', closeDoc);
 $('#docOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeDoc(); });
 $$('#docTabs button').forEach(b => b.addEventListener('click', () => { app.docTab = b.dataset.d; renderDoc(); }));
@@ -10618,7 +10725,7 @@ app.closeViewPop = () => { if (pop.hidden) return false; setPop(false); return t
 b.addEventListener('click', () => { const on = !vp.classList.contains('small'); vp.classList.toggle('small', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Agrandir la vue 3D' : 'Réduire la vue 3D'; b.setAttribute('aria-label', b.title); }); }
 document.addEventListener('keydown', e => {
 if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-if (e.key === 'Escape') { if (!$('#docOv').hidden) { closeDoc(); return; } if ($('.cfm') || !$('#repOv').hidden || !$('#tdsOv').hidden || !$('#rsOv').hidden || !$('#shotBox').hidden) return; if (app.closeViewPop && app.closeViewPop()) return; if (closeWin()) return; return; }
+if (e.key === 'Escape') { if (!$('#tour').hidden) { endTour(); return; } if (!$('#chOv').hidden) { closeBigChart(); return; } if (!$('#docOv').hidden) { closeDoc(); return; } if ($('.cfm') || !$('#repOv').hidden || !$('#tdsOv').hidden || !$('#rsOv').hidden || !$('#shotBox').hidden) return; if (app.closeViewPop && app.closeViewPop()) return; if (closeWin()) return; return; }
 const t = e.target, tag = (t && t.tagName) || '';
 if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || (t && t.isContentEditable) || t === $('#gl') || (t && t.closest && t.closest('[role="tablist"], .cfm, .rs-ov:not([hidden])'))) return;
 if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'SUMMARY') { if (app.phase >= 5 && app.phase <= 6) { e.preventDefault(); if (app.playing) $('#btnPause').click(); else $('#btnPlay').click(); } return; }
