@@ -724,9 +724,7 @@ small, .hint, .note { font-size: max(12px, 1em); }
   .dosectl .drow.v2 { grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "m n p"; }
   .dosectl .drow.v2 > label { grid-area: l; } .dosectl .drow.v2 > .dpg:nth-of-type(1) { grid-area: m; } .dosectl .drow.v2 > .dnum { grid-area: n; justify-content: center; } .dosectl .drow.v2 > .dpg:last-child { grid-area: p; }
 }
-/* finitions : champs conseillés, graphiques agrandis, quiz, visite guidée */
-.fsug { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--surface); border: 1px dashed var(--accent); border-radius: 7px; padding: 3px 8px; cursor: pointer; }
-.fsug:hover { background: var(--accent-soft); }
+/* finitions : graphiques agrandis, quiz, visite guidée */
 .chbig { float: right; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 16px; line-height: 1; cursor: pointer; margin: -4px 0 0 8px; }
 .chbig:hover { border-color: var(--accent); color: var(--accent); }
 .panel.big .chbig { display: none; }
@@ -828,7 +826,7 @@ small, .hint, .note { font-size: max(12px, 1em); }
             <option value="ky">Perméabilité k_y (géodésique)</option>
             <option value="kz">Perméabilité k_z (géodésique)</option>
             </optgroup>
-          </select><button type="button" class="fsug" id="fieldSug" hidden></button><div class="lbody"><canvas id="legC"></canvas><div class="lr"><span id="legA"></span><span class="lt" id="legT"></span><span id="legB"></span></div><div class="le" id="legE"></div></div></div>
+          </select><div class="lbody"><canvas id="legC"></canvas><div class="lr"><span id="legA"></span><span class="lt" id="legT"></span><span id="legB"></span></div><div class="le" id="legE"></div></div></div>
       <div class="shotbox" id="shotBox" hidden><div class="shotcard"><button class="shotx" id="shotX" type="button" title="Fermer" aria-label="Fermer">✕</button><img id="shotImg" alt="Capture de la vue 3D"><p id="shotMsg"></p></div></div>
       <div class="loading" id="loading">Chargement du moteur de rendu 3D…</div>
     </div>
@@ -4481,7 +4479,7 @@ const v0 = b * (nx + 1) + a, v1 = v0 + 1, v2 = v0 + nx + 1, v3 = v2 + 1;
 idx.push(v0, v2, v1, v1, v2, v3);
 }
 g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-g.setIndex(idx); g.computeVertexNormals();
+g.setIndex(idx); this.pyrDiag(g); g.computeVertexNormals();
 return g;
 };
 this.nv = nv;
@@ -4691,12 +4689,12 @@ const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotr
 };
 this.defTex = { nobuff: { part: draw('nobuff', false), mold: draw('nobuff', true) }, none: { part: draw('none', false), mold: draw('none', true) } };
 const fi = this.fabInfo;
-const bg = new THREE.PlaneGeometry(L, W); bg.rotateX(Math.PI / 2);
-const bgB = new THREE.PlaneGeometry(L, W, this.nx, this.ny); bgB.rotateX(Math.PI / 2);
+const bg = this.sim.pyr ? new THREE.PlaneGeometry(L, W, this.nx, this.ny) : new THREE.PlaneGeometry(L, W); bg.rotateX(Math.PI / 2); this.pyrDiag(bg, true);
+const bgB = new THREE.PlaneGeometry(L, W, this.nx, this.ny); bgB.rotateX(Math.PI / 2); this.pyrDiag(bgB, true);
 { const P = bgB.attributes.position.array, UV = bgB.attributes.uv.array; for (let i = 0; i < UV.length / 2; i++) { UV[i * 2] = P[i * 3] + L / 2; UV[i * 2 + 1] = P[i * 3 + 2] + W / 2; } }
 this.bottomMat = this.fabricMat(fi.tex.map, [this.clipPlane]);
 const bottom = this.plateBottom = new THREE.Mesh(bgB, this.bottomMat); bottom.position.y = -0.0002; this.lamMesh.add(bottom);
-const bgG = () => { const g = new THREE.PlaneGeometry(L, W, this.nx, this.ny); g.rotateX(Math.PI / 2); return g; };
+const bgG = () => { const g = new THREE.PlaneGeometry(L, W, this.nx, this.ny); g.rotateX(Math.PI / 2); this.pyrDiag(g, true); return g; };
 const ov = this.plateDefect = new THREE.Mesh(bgG(), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.9, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); ov.position.y = -0.0006; ov.visible = false; this.lamMesh.add(ov);
 const mg = new THREE.PlaneGeometry(L, W); mg.rotateX(-Math.PI / 2);
 const mo = this.moldDefect = new THREE.Mesh(mg, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.85, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); mo.position.y = 0.0006; mo.visible = false; dyn.add(mo);
@@ -4909,11 +4907,20 @@ const dx = this.dx, dz = this.dz;
 const layout = p.layout === 'seq' ? 'line' : p.layout;
 this.spiralDefs = [];
 const addSp = (name, ax, az, bx, bz) => {
-const len = Math.hypot(bx - ax, bz - az);
-const sp = this.buildSpiral(len);
-this.spiralDefs.push({ name: name, ax: ax, az: az, bx: bx, bz: bz, sp: sp });
+const full = { ax: ax, az: az, bx: bx, bz: bz }, ts = [0, 1], P = this.sim.pyr, ex = bx - ax, ez = bz - az;
+if (P && Math.abs((ax + bx) / 2) <= L / 2 && Math.abs((az + bz) / 2) <= W / 2) {
+const cut = (p0, d, c) => { if (Math.abs(d) > 1e-9) [c, -c].forEach(v => { const t = (v - p0) / d; if (t > 1e-4 && t < 1 - 1e-4) ts.push(t); }); };
+[P.b / 2, P.top / 2].forEach(c => { cut(ax, ex, c); cut(az, ez, c); });
+[1, -1].forEach(sg => { const d = ex - sg * ez; if (Math.abs(d) > 1e-9) { const t = (sg * az - ax) / d; if (t > 1e-4 && t < 1 - 1e-4) ts.push(t); } });
+ts.sort((u, v) => u - v);
+}
+const L0 = Math.hypot(ex, ez);
+for (let i = 0; i + 1 < ts.length; i++) {
+const t0 = ts[i], t1 = ts[i + 1]; if ((t1 - t0) * L0 < 0.001) continue;
+const sp = this.buildSpiral((t1 - t0) * L0);
+this.spiralDefs.push({ name: name, ax: ax + ex * t0, az: az + ez * t0, bx: ax + ex * t1, bz: az + ez * t1, t0: t0, t1: t1, full: full, sp: sp });
 lineGroup.add(sp);
-return sp;
+}
 };
 let inletEnd, ventEndA, inletPort = null;
 const e1 = 0.012, pc = 0.042, so = this.spiralOff = 0.036;
@@ -5233,7 +5240,7 @@ if (Math.abs(a - this.warpA) > 1e-3 || (a === 0 && this.warpA !== 0)) {
 this.warpA = a; this.dirtyGeom = true;
 [this.plateBottom, this.plateDefect, this.plateResidue].forEach(m => {
 if (!m || !m.geometry || !m.geometry.attributes) return; const P = m.geometry.attributes.position, A = P.array;
-for (let i = 0; i < P.count; i++) A[i * 3 + 1] = this.warpAt(A[i * 3], A[i * 3 + 2]);
+for (let i = 0; i < P.count; i++) A[i * 3 + 1] = this.warpAt(A[i * 3], A[i * 3 + 2]) + this.pyrAt(A[i * 3], A[i * 3 + 2]);
 P.needsUpdate = true; m.geometry.computeVertexNormals();
 });
 this.warpRegen = 2;
@@ -5755,6 +5762,21 @@ const p = lam.worldToLocal(hit.point.clone()), x = p.x + this.L / 2, z = p.z + t
 if (!(x >= 0 && z >= 0 && x <= this.L && z <= this.W)) return null;
 return { x: x, z: z };
 }
+pyrDiag(g, lift) {
+if (!this.sim || !this.sim.pyr || !g.index) return g;
+const I = g.index.array, P = g.attributes.position.array, out = [];
+for (let k = 0; k + 5 < I.length; k += 6) {
+const t1 = [I[k], I[k + 1], I[k + 2]], t2 = [I[k + 3], I[k + 4], I[k + 5]];
+const sh = t1.filter(v => t2.indexOf(v) >= 0); if (sh.length !== 2) { out.push(...t1, ...t2); continue; }
+const A = t1.find(v => sh.indexOf(v) < 0), C = t2.find(v => sh.indexOf(v) < 0), ia = t1.indexOf(A), B = t1[(ia + 1) % 3], D = t1[(ia + 2) % 3];
+const cx = (P[A * 3] + P[C * 3]) / 2, cz = (P[A * 3 + 2] + P[C * 3 + 2]) / 2;
+const dBD = (P[B * 3] - P[D * 3]) * (P[B * 3 + 2] - P[D * 3 + 2]);
+if (cx * cz * dBD >= 0) out.push(A, B, D, B, C, D); else out.push(A, B, C, A, C, D);
+}
+g.setIndex(out);
+if (lift) { for (let i = 0; i < P.length / 3; i++) P[i * 3 + 1] += this.pyrAt(P[i * 3], P[i * 3 + 2]); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }
+return g;
+}
 pyrAt(x, z) {
 const P = this.sim && this.sim.pyr; if (!P) return 0;
 const m = Math.max(Math.abs(x), Math.abs(z)), run = (P.b - P.top) / 2;
@@ -6044,7 +6066,7 @@ for (let c = 0; c < N; c++) {
 if (!(sim.kind0[c] === 1 || sim.kind0[N + c] === 1)) continue;
 const x = -L / 2 + ((c % nx) + 0.5) * sim.dx, z = -W / 2 + (((c / nx) | 0) + 0.5) * sim.dz;
 let v;
-if (sp.length) { const d = sp[0], ex = d.bx - d.ax, ez = d.bz - d.az, l2 = ex * ex + ez * ez || 1; v = clamp(((x - d.ax) * ex + (z - d.az) * ez) / l2, 0, 1); a[c] = 0.88 * v; continue; }
+if (sp.length) { const d = sp[0].full || sp[0], ex = d.bx - d.ax, ez = d.bz - d.az, l2 = ex * ex + ez * ez || 1; v = clamp(((x - d.ax) * ex + (z - d.az) * ez) / l2, 0, 1); a[c] = 0.88 * v; continue; }
 v = this.inletPort ? Math.hypot(x - this.inletPort.x, z - this.inletPort.z) : 0; raw[c] = v; dmax = Math.max(dmax, v + Math.max(sim.dx, sim.dz));
 }
 if (!sp.length) for (let c = 0; c < N; c++) a[c] = raw[c] / dmax;
@@ -6190,8 +6212,9 @@ this.spiralDefs.forEach(d => {
 const fillM = d.sp.userData.fill;
 const sq = /^seq(\d+)/.exec(d.name), k = sq ? ((pr.seq && pr.seq[+sq[1] - 1] && pr.seq[+sq[1] - 1].fill) || 0) : d.name === 'inlet' ? (pr.spiralIn != null ? pr.spiralIn : pr.inletPrimed) : (pr.ventPrimed || 0);
 const len = d.sp.userData.len;
-fillM.scale.set(1, Math.max(1e-4, len * k), 1); fillM.visible = k > 0.001;
-seeThrough(d.sp.userData.coreMat, k, 0.86, 0.22);
+const kp = d.t1 != null ? clamp((k - d.t0) / Math.max(1e-6, d.t1 - d.t0), 0, 1) : k;
+fillM.scale.set(1, Math.max(1e-4, len * kp), 1); fillM.visible = kp > 0.001;
+seeThrough(d.sp.userData.coreMat, kp, 0.86, 0.22);
 });
 if (this.inletPort) {   }
 this.pumpLed.material.color.set(pr.pumpOn ? 0x35d070 : 0xe0443a);
@@ -7235,12 +7258,12 @@ g: 'Pièce et renfort', s: 'Pièce', w: 'cfg', th: 'renfort', f: [
 { k: 'fabric', t: 'select', lab: 'Renfort', opts: () => Object.values(FABRICS).map(f => [f.id, f.name]) },
 { k: 'plies', t: 'range', min: 0, max: 24, step: 1, lab: 'Nombre de plis', fmt: v => v ? v : 'aucun' },
 { k: 'layup', t: 'select', lab: 'Séquence d’empilement', opts: () => Object.keys(IS.LAYUPS).map(k => [k, IS.LAYUPS[k].name]) },
-{ k: 'sandwich', t: 'check', lab: 'Sandwich : âme en mousse rainurée et perforée', sub: 'Deux peaux identiques (le nombre de plis est alors celui de chaque peau) de part et d’autre d’une âme en mousse PVC ; plaque plane' },
+{ k: 'sandwich', t: 'check', lab: 'Sandwich : âme en mousse rainurée et perforée', sub: 'Deux peaux identiques (le nombre de plis est alors celui de chaque peau) de part et d’autre d’une âme en mousse PVC ; plaque plane (désactive la pyramide)' },
 { k: 'coreH', dep: 'sandwich', t: 'range', min: 0.005, max: 0.04, step: 0.001, lab: 'Épaisseur de l’âme', fmt: v => (v * 1000).toFixed(0) + ' mm' },
 { k: 'grooveS', dep: 'sandwich', t: 'range', min: 0.01, max: 0.05, step: 0.0025, lab: 'Pas des rainures (2 × 2 mm, deux directions)', fmt: v => (v * 1000).toFixed(1).replace('.0', '').replace('.', ',') + ' mm' },
 { k: 'perfS', dep: 'sandwich', t: 'range', min: 0.01, max: 0.05, step: 0.0025, lab: 'Pas des perforations (Ø 2 mm)', fmt: v => (v * 1000).toFixed(1).replace('.0', '').replace('.', ',') + ' mm' },
 { k: 'grooveFaces', dep: 'sandwich', t: 'select', lab: 'Rainures de l’âme', opts: () => [['both', 'Sur les deux faces'], ['bottom', 'Sur la face basse seulement (la face haute ne débouche que par les perforations)']] },
-{ k: 'pyramid', t: 'check', lab: 'Pièce non plane : pyramide tronquée au centre', sub: 'Hauteur 96 mm, faces à 60°, base carrée de 26 cm, sommet plat de 15 cm, épaisseur constante ; sur les faces inclinées, les fibres suivent les géodésiques et la perméabilité est projetée ; tissu cisaillé dans les coins, pontage de la bâche aux arêtes (géométrie connue du jumeau)' },
+{ k: 'pyramid', t: 'check', lab: 'Pièce non plane : pyramide tronquée au centre', sub: 'Hauteur 96 mm, faces à 60°, base carrée de 26 cm, sommet plat de 15 cm, épaisseur constante ; sur les faces inclinées, les fibres suivent les géodésiques et la perméabilité est projetée ; tissu cisaillé dans les coins, pontage de la bâche aux arêtes (géométrie connue du jumeau) ; pièce monolithique (désactive le sandwich)' },
 { k: 'pyrBridge', dep: 'pyramid', t: 'range', min: 0, max: 0.02, step: 0.001, lab: 'Pontage de la bâche aux arêtes de la pyramide', fmt: v => (v * 1000).toFixed(0) + ' mm' },
 ]
 },
@@ -7402,7 +7425,7 @@ $('.side').classList.remove('winopen');
 return open.length > 0;
 }
 function toggleWin(id) { if (!$('#' + id).hidden) closeWin(); else openWin(id); }
-const ADV = ['dmType', 'dmCov', 'brake', 'delayMin', 'degas', 'cure.ramp', 'cure.postTc', 'cure.postDwell'];
+const ADV = ['dmType', 'dmCov', 'brake', 'delayMin', 'degas', 'cure.ramp', 'cure.postTc', 'cure.postDwell', 'sandwich', 'coreH', 'grooveS', 'perfS', 'grooveFaces', 'pyramid', 'pyrBridge'];
 const VIEW_DEF = { theme: 'auto', zex: 5, hq: true, arrows: true, particles: true, iso: 12 };
 const PRESETS = [
 ['Plaque carbone (défaut)', {}, 'Plaque plane 80 × 40 cm, 12 plis de carbone unidirectionnel quasi-isotropes, époxy lente : la configuration de départ'],
@@ -7429,6 +7452,7 @@ function applyDeps() { $$('#cfgBody [data-dep], #aleaBody [data-dep], #viewField
 function fieldSet(f, v) {
 setK(f.k, v);
 if (f.k === 'pleatNet' && v) params.pleatSeed = 1 + Math.floor(Math.random() * 1e9);
+if ((f.k === 'pyramid' || f.k === 'sandwich') && v) { const o = f.k === 'pyramid' ? 'sandwich' : 'pyramid'; if (params[o]) { params[o] = false; syncAllFields(); } }
 if (f.t === 'check') applyDeps();
 if (f.note) { const nn = $('#p_' + f.k.replace('.', '_') + '_n'); if (nn) nn.textContent = f.note(); }
 if (f.k === 'layup' && v === 'custom') { if (!(params.customAngles && params.customAngles.length)) params.customAngles = app.sim.angles.slice(); params.plies = params.customAngles.length; syncParamFields(['plies']); }
@@ -8020,6 +8044,11 @@ if (app.stage) { app.stage.setParams(params, app.sim); applyView(); }
 syncProcToPhase(true);
 heightsFromState(true);
 renderStep(); refreshAll(true); renderMaterials();
+if (wasStarted && app.phase > 5) {
+const n = app.phase; app.phase = 5; if (app.stage) app.stage.setPhase(5); if (dose.auto) autoDose(false);
+app.rebuildMsg = 'Ce paramètre change la pièce ou le procédé : l’infusion' + (n > 6 ? ' et la cuisson ont été recalculées' : ' a été recalculée') + ' avec les nouveaux réglages jusqu’à l’étape en cours.';
+goPhase(n, true); return;
+}
 if (wasStarted) addAlert('rebuilt', 'warn', 'Simulation relancée', 'Ce paramètre change la pièce ou le procédé : la simulation repart de zéro (horloge à 00:00) depuis le début de l’étape en cours.', 10000);
 }
 function lossOnGo(n) { return n < app.phase && ((n < 5 && simStarted()) || (n < 6 && app.sim.curing)); }
@@ -8251,6 +8280,7 @@ if (n !== 6) { app.autoField = false; app.autoFieldDone = false; }
 if (n === 6) { setWarp(10); setPlay(true); clearTimeout(app.autoTimer); app.pendingCure = false; }
 heightsFromState(true);
 renderStep(); refreshAll(true); renderMaterials();
+if (app.rebuildMsg) { addAlert('rebuilt', 'warn', 'Simulation recalculée', app.rebuildMsg, 10000); app.rebuildMsg = null; }
 }
 function finishPhase(k) {
 if (k === 0) {
@@ -8517,7 +8547,7 @@ let body = p.html(); const cut = body.indexOf('</p>') + 4;
 const intro = body.slice(0, cut); let rest = body.slice(cut);
 const hasRep = rest.indexOf('<div id="report"></div>') >= 0; rest = rest.replace('<div id="report"></div>', '');
 $('#pane-step').innerHTML = '<div class="kick"><span>Étape ' + (app.phase + 1) + ' sur 8</span><span id="actsQ"></span></div><button type="button" class="cfgsum" id="cfgSum" title="Configurer la pièce" aria-haspopup="dialog"></button><h2>' + p.title + '</h2>' + ch + intro + '<div class="actions" id="acts"></div><div id="stepCtl"></div><div class="live" id="live"></div>' + (hasRep ? '<div id="report"></div>' : '') + '<div class="expl">' + rest + '</div>' + docLinksHtml(app.phase) + quizHtml(app.phase);
-wireQuiz(app.phase); updateCfgSum(); updateFieldSug();
+wireQuiz(app.phase); updateCfgSum();
 $('#cfgSum').addEventListener('click', () => openWin('cfgWin'));
 $$('#pane-step [data-docf]').forEach(b => b.addEventListener('click', () => openDoc('fiches', { f: b.dataset.docf })));
 $$('#pane-step [data-docg]').forEach(b => b.addEventListener('click', () => openDoc('models', { g: b.dataset.docg })));
@@ -9018,8 +9048,7 @@ s.t = tt;
 if (tt <= sn[0].t + 1e-9) setPlay(false);
 }
 function setWarp(w) { app.warp = w; $$('#warp button').forEach(b => b.classList.toggle('on', +b.dataset.w === w)); }
-function setField(f) { app.field = f; const sel = $('#fieldSel'); if (sel && sel.value !== f) sel.value = f; if (f === 'off') $('#legend').classList.remove('on'); updateFieldTexture(); updateFieldSug(); }
-const FIELD_SUG = { 1: 'orient', 3: 'h', 4: 'mu', 5: 'tfill', 6: 'alpha', 7: 'void' };
+function setField(f) { app.field = f; const sel = $('#fieldSel'); if (sel && sel.value !== f) sel.value = f; if (f === 'off') $('#legend').classList.remove('on'); updateFieldTexture(); }
 /* graphique agrandi : le panneau des Mesures est déplacé dans une grande fenêtre, puis remis en place */
 function openBigChart(panel) {
 if (!panel || app.bigCh) return;
@@ -9066,14 +9095,6 @@ bx.style.width = bw + 'px'; const bh = bx.offsetHeight;
 let top = r.bottom + 12 + bh < H ? r.bottom + 12 : r.top - 12 - bh > 0 ? r.top - 12 - bh : Math.max(12, Math.min(H - bh - 12, r.top + 12));
 let left = Math.max(12, Math.min(W - bw - 12, r.left + Math.min(24, r.width / 2)));
 bx.style.top = top + 'px'; bx.style.left = left + 'px';
-}
-function updateFieldSug() {
-const b = $('#fieldSug'), sel = $('#fieldSel'); if (!b || !sel) return;
-const k = FIELD_SUG[app.phase];
-$$('option', sel).forEach(o => { if (o.dataset.t == null) o.dataset.t = o.textContent; o.textContent = o.dataset.t + (o.value === k ? '  ★ conseillé' : ''); });
-const o = k && sel.querySelector('option[value="' + k + '"]');
-b.hidden = !o || app.field === k;
-if (o) { b.textContent = '★ Champ conseillé : ' + o.dataset.t; b.dataset.f = k; b.title = 'Afficher le champ conseillé pour cette étape'; }
 }
 function setViewBtn(v) { $$('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function applyView() {
@@ -9588,7 +9609,6 @@ $('#btnCfg').addEventListener('click', () => toggleWin('cfgWin'));
 $('#btnAlea').addEventListener('click', () => toggleWin('aleaWin'));
 $$('.win [data-close]').forEach(b => b.addEventListener('click', () => { const w = b.closest('.win'); closeWin(); const o = w && $('[aria-controls="' + w.id + '"]'); if (o) o.focus({ preventScroll: true }); }));
 $('#btnDoc').addEventListener('click', () => openDoc());
-$('#fieldSug').addEventListener('click', e => { app.autoField = false; setField(e.currentTarget.dataset.f); });
 $$('.chbig').forEach(b => b.addEventListener('click', () => openBigChart(b.closest('.panel'))));
 $('#chOvX').addEventListener('click', closeBigChart);
 $('#chOv').addEventListener('click', e => { if (e.target === e.currentTarget) closeBigChart(); });
