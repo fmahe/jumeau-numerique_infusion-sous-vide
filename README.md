@@ -65,7 +65,9 @@ cd ..
 PKGS=pkgs python3 outils/bundle.py src/index.html index.html
 ```
 
-Tests du moteur : `python3 outils/extraire-script.py index.html 3 tests/engine.js`, puis `node tests/eng1.js`, `node tests/sweep.js` ou `node tests/mass.js`. Tests d’interface (`npm i playwright`) : `node tests/ux.js`, `tests/ux2.js`, `tests/mob.js` ou `tests/e2e.js` ; la variable `LIVE` désigne une autre page que `index.html`, `CHROME` l’exécutable du navigateur.
+Contrôle automatique du moteur (à lancer après chaque modification, aucune installation) : `node tests/moteur.js`. Il vérifie le remplissage, le bilan de résine, la cuisson, les empilements et les défauts sur une douzaine de pièces, et signale tout écart.
+
+Autres tests du moteur, qui affichent des valeurs à lire : `python3 outils/extraire-script.py index.html 3 tests/engine.js`, puis `node tests/eng1.js`, `node tests/sweep.js` ou `node tests/mass.js`. Tests d’interface (`npm i playwright`) : `node tests/ux.js`, `tests/ux2.js`, `tests/mob.js` ou `tests/e2e.js` ; la variable `LIVE` désigne une autre page que `index.html`, `CHROME` l’exécutable du navigateur.
 
 ## Avertissement
 
